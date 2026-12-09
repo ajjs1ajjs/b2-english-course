@@ -15,7 +15,7 @@ SIZES = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256
 
 
 def main() -> int:
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tmp" / "icon-512.png"
+    source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tmp" / "icon-1024.png"
     target = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "app" / "icon.ico"
     image = Image.open(source).convert("RGBA")
     image.save(target, sizes=SIZES)

@@ -8,6 +8,7 @@
   const state = {
     data: null,
     meta: null,
+    update: null,
     view: "dashboard",
     courseHash: "#/",
     noteQuery: "",
@@ -687,17 +688,42 @@
   }
 
   /* ---------------- settings ---------------- */
+  function updatePlatform(update) {
+    const platform = update && update.platform;
+    if (platform === "darwin") return "macOS · Apple Silicon";
+    if (platform === "win32") return "Windows";
+    return platform || "ця платформа";
+  }
+
+  function updateMessage(update) {
+    if (!update) return { kind: "muted", text: "Перевіряю оновлення…" };
+    if (update.pending) return { kind: "ok", text: `Оновлення${update.latest ? " " + update.latest : ""} завантажено. Воно встановиться після перезапуску.` };
+    if (update.error === "no-token") return { kind: "warn", text: "Для перевірки оновлень у приватному репозиторії потрібен GitHub-токен." };
+    if (update.error === "auth") return { kind: "error", text: "GitHub не прийняв токен (або немає доступу до репозиторію)." };
+    if (update.error === "offline") return { kind: "warn", text: "Немає зв'язку з GitHub. Перевірте інтернет." };
+    if (update.error === "no-asset") return { kind: "warn", text: `Версія ${update.latest} є, але для ${updatePlatform(update)} ще немає готової збірки.` };
+    if (update.error === "bad-response") return { kind: "error", text: "Не вдалося прочитати відповідь GitHub." };
+    if (update.error && update.error.startsWith("http-")) return { kind: "error", text: `GitHub відповів помилкою ${update.error.slice(5)}.` };
+    if (update.update_available) return { kind: "warn", text: `Доступна версія ${update.latest} (у вас ${update.current}).` };
+    if (update.latest) return { kind: "ok", text: `У вас остання версія (${update.current}).` };
+    return { kind: "muted", text: "Ще не перевірено." };
+  }
+
   function renderSettings() {
     const root = $("#settingsRoot");
     if (!root) return;
     const settings = state.data.settings;
     const theme = document.documentElement.dataset.theme;
+    const update = state.update;
+    const updateInfo = updateMessage(update);
+    const version = (state.data.app && state.data.app.version) || "1.1.0";
+    const canInstall = update && update.update_available && update.can_install && !update.pending;
     root.innerHTML = `
       <div class="page-head">
         <div>
           <div class="eyebrow">Твій простір</div>
           <h1>Налаштування</h1>
-          <p>Ім'я, тижнева ціль і тема. Усі дані зберігаються локально — без акаунтів і хмари.</p>
+          <p>Ім'я, тижнева ціль, тема й оновлення. Усі дані зберігаються локально — без акаунтів і хмари.</p>
         </div>
       </div>
       <div class="settings-grid">
@@ -725,6 +751,22 @@
         </div>
 
         <div class="panel-card setting-card">
+          <h3>Оновлення</h3>
+          <p>Версія <b>${esc(version)}</b> · ${esc(updatePlatform(update))}. Нові версії завантажуються з GitHub Releases.</p>
+          <div class="update-status ${updateInfo.kind}">${esc(updateInfo.text)}</div>
+          <div class="button-row">
+            <button class="btn" type="button" data-act="update-check">Перевірити</button>
+            ${canInstall ? `<button class="btn btn-primary" type="button" data-act="update-install">Оновити до ${esc(update.latest)}</button>` : ""}
+          </div>
+          <details class="update-token">
+            <summary>Токен доступу${update && update.has_token ? " · налаштовано" : ""}</summary>
+            <p class="note-hint">Потрібен лише для приватного репозиторію. Створіть fine-grained token із доступом «read» до цього репозиторію і вставте його тут. Зберігається у <code>data/github-token.txt</code> і не потрапляє в бекап.</p>
+            <label class="field"><span>GitHub token</span><input type="password" id="updateToken" autocomplete="off" placeholder="ghp_…"></label>
+            <button class="btn btn-sm" type="button" data-act="update-token">Зберегти токен</button>
+          </details>
+        </div>
+
+        <div class="panel-card setting-card">
           <h3>Дані</h3>
           <p>Прогрес, повторення, час занять і нотатки зберігаються у <code>data/b2-app.db</code>. Бекап — це один JSON-файл.</p>
           <div class="button-row">
@@ -739,7 +781,7 @@
           <button class="btn btn-danger" type="button" id="resetProgress">Скинути прогрес курсу</button>
         </div>
       </div>
-      <p class="settings-foot">B2 English Course v1.0 · Python + SQLite · працює офлайн</p>`;
+      <p class="settings-foot">B2 English Course v${esc(version)} · Python + SQLite · працює офлайн</p>`;
   }
 
   async function saveSettings(form) {
@@ -757,6 +799,57 @@
     } finally {
       if (button) button.disabled = false;
     }
+  }
+
+  async function checkUpdates(force) {
+    try {
+      const update = force
+        ? await api("/api/update/check", { method: "POST" })
+        : await api("/api/update");
+      state.update = update;
+      if (state.view === "settings") renderSettings();
+    } catch (err) {
+      toast(err.message || "Не вдалося перевірити оновлення", "error");
+    }
+  }
+
+  async function installUpdate() {
+    try {
+      const res = await api("/api/update/install", { method: "POST" });
+      state.update = Object.assign({}, state.update || {}, {
+        pending: Boolean(res.pending),
+        latest: res.version || (state.update && state.update.latest),
+      });
+      toast(res.manual ? "Архів завантажено — відкрив теку" : `Оновлення ${res.version} завантажено. Перезапустіть застосунок.`);
+      if (state.view === "settings") renderSettings();
+    } catch (err) {
+      toast(err.message || "Не вдалося оновити", "error");
+    }
+  }
+
+  async function saveUpdateToken() {
+    const input = $("#updateToken");
+    const token = input ? input.value.trim() : "";
+    try {
+      const res = await api("/api/update/token", { method: "POST", body: { token } });
+      state.update = res.update;
+      toast(res.hasToken ? "Токен збережено" : "Токен видалено");
+      if (state.view === "settings") renderSettings();
+    } catch (err) {
+      toast(err.message || "Не вдалося зберегти токен", "error");
+    }
+  }
+
+  function autoUpdate(update) {
+    if (!update || !update.update_available || !update.can_install || update.pending) return;
+    if (update.platform !== "win32") return; // macOS: ask before replacing the app
+    api("/api/update/install", { method: "POST" })
+      .then((res) => {
+        state.update = Object.assign({}, update, { pending: Boolean(res.pending) });
+        toast(`Оновлення ${res.version} завантажено. Застосується після перезапуску.`);
+        if (state.view === "settings") renderSettings();
+      })
+      .catch(() => {});
   }
 
   async function resetProgress() {
@@ -951,6 +1044,24 @@
       return;
     }
 
+    if (event.target.closest('[data-act="update-check"]')) {
+      event.preventDefault();
+      checkUpdates(true);
+      return;
+    }
+
+    if (event.target.closest('[data-act="update-install"]')) {
+      event.preventDefault();
+      installUpdate();
+      return;
+    }
+
+    if (event.target.closest('[data-act="update-token"]')) {
+      event.preventDefault();
+      saveUpdateToken();
+      return;
+    }
+
     const edit = event.target.closest("[data-note-edit]");
     if (edit) {
       event.preventDefault();
@@ -1086,6 +1197,14 @@
       else if (last === "course") navigate("course", { hash: resumeHash, silent: true });
       else if (last && last !== "dashboard" && VIEW_TITLES[last]) navigate(last, { silent: true });
       else navigate("dashboard", { silent: true });
+
+      api("/api/update")
+        .then((update) => {
+          state.update = update;
+          autoUpdate(update);
+          if (state.view === "settings") renderSettings();
+        })
+        .catch(() => {});
 
       setTimeout(() => $("#boot").classList.add("hide"), 280);
     } catch (err) {

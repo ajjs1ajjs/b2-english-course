@@ -724,6 +724,26 @@ textarea { resize: vertical; min-height: 130px; line-height: 1.55; }
 
 .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
+.update-status {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.update-status.ok { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 26%, transparent); }
+.update-status.warn { color: var(--gold); background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 26%, transparent); }
+.update-status.error { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 26%, transparent); }
+
+.update-token { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.update-token summary { cursor: pointer; color: var(--muted); font-size: 11.5px; font-weight: 650; }
+.update-token summary:hover { color: var(--accent); }
+.update-token .note-hint { margin: 9px 0 10px; }
+.update-token .field { margin-bottom: 10px; }
+
 .danger-card { border-color: color-mix(in srgb, var(--danger) 26%, var(--line)); }
 .danger-card h3 { color: var(--danger); }
 

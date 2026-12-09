@@ -20,9 +20,11 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
-FROZEN = bool(getattr(sys, "frozen", False))
-ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) if FROZEN else Path(__file__).resolve().parent
-DATA_DIR = (Path(sys.executable).resolve().parent if FROZEN else ROOT) / "data"
+import paths
+
+FROZEN = paths.FROZEN
+ROOT = paths.RESOURCE_ROOT
+DATA_DIR = paths.DATA_DIR
 LOG_PATH = DATA_DIR / "app.log"
 URL = "http://127.0.0.1:8765/"
 
@@ -58,18 +60,27 @@ def browser_candidates() -> list[str]:
     env = os.environ.get("B2_BROWSER")
     if env:
         items.append(env)
-    local = os.environ.get("LOCALAPPDATA", "")
-    program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
-    program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
-    if local:
-        items.append(str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe"))
-    items += [
-        str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-        str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-        str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
-        str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
-    ]
-    for name in ("msedge", "chrome"):
+    if sys.platform == "darwin":
+        home = Path.home()
+        for base in (Path("/Applications"), home / "Applications"):
+            items += [
+                str(base / "Google Chrome.app" / "Contents" / "MacOS" / "Google Chrome"),
+                str(base / "Microsoft Edge.app" / "Contents" / "MacOS" / "Microsoft Edge"),
+                str(base / "Brave Browser.app" / "Contents" / "MacOS" / "Brave Browser"),
+            ]
+    else:
+        local = os.environ.get("LOCALAPPDATA", "")
+        program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+        program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+        if local:
+            items.append(str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe"))
+        items += [
+            str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+            str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+            str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+            str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+        ]
+    for name in ("msedge", "chrome", "google-chrome", "chromium"):
         found = shutil.which(name)
         if found:
             items.append(found)
@@ -116,6 +127,16 @@ def launch_window() -> subprocess.Popen | None:
 def run() -> int:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     log("starting B2 Course app")
+
+    import updater
+
+    if updater.apply_pending():
+        log("applied pending update; restarting the new version")
+        try:
+            subprocess.Popen([sys.executable, *sys.argv[1:]])
+        except OSError as exc:
+            log(f"could not restart after update: {exc}")
+        return 0
 
     import server as backend
 

@@ -11,6 +11,7 @@ portable/data/
 # Build artifacts
 build/
 portable/*.exe
+portable/macos/
 node_modules/
 
 # Temporary verification files

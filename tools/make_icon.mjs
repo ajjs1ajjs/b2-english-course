@@ -5,7 +5,7 @@ import puppeteer from "puppeteer-core";
 const chrome = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const root = process.cwd();
 const svg = await fs.readFile(path.join(root, "app", "icon.svg"), "utf8");
-const size = 512;
+const size = Number(process.argv[2]) || 512;
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
 const page = await browser.newPage();
@@ -18,6 +18,6 @@ await page.setContent(
   { waitUntil: "networkidle0" }
 );
 await fs.mkdir(path.join(root, "tmp"), { recursive: true });
-await page.screenshot({ path: path.join(root, "tmp", "icon-512.png"), omitBackground: true });
+await page.screenshot({ path: path.join(root, "tmp", `icon-${size}.png`), omitBackground: true });
 await browser.close();
-console.log("rendered tmp/icon-512.png");
+console.log(`rendered tmp/icon-${size}.png`);

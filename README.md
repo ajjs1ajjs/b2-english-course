@@ -10,9 +10,9 @@
 | Інтерактив | `dist/b2-course.html` | Вправи з миттєвою перевіркою, аудіо (TTS), SRS-повторення, збереження прогресу |
 | Anki | `dist/anki/b2-vocabulary.apkg` | 242 картки, 11 підколод, повторення лексики |
 
-## Застосунок «B2 English Course» (Windows)
+## Застосунок «B2 English Course»
 
-Один клік по `start.bat` (або по `portable\B2-English-Course.exe`) відкриває весь курс в одному вікні. Програма піднімає локальний сервер на Python, показує інтерфейс у вікні Edge/Chrome у режимі застосунку й зберігає все на цьому комп'ютері.
+Увесь курс в одному вікні: локальний Python-сервер показує інтерфейс у вікні Edge/Chrome у режимі застосунку (або у встановленому `.app` на macOS) і зберігає все на цьому комп'ютері. Один і той самий інтерфейс працює на Windows і macOS.
 
 - **Панель** — загальний прогрес, серія днів, хвилини за тиждень, наступний крок.
 - **Курс** — той самий інтерактив із перевіркою, озвученням і SRS.
@@ -21,6 +21,9 @@
 - **Нотатки** — по модулях, із пошуком, редагуванням і видаленням.
 - **Налаштування** — ім'я, тижнева ціль, світла/темна тема.
 - **Продовження з місця зупинки** — застосунок пам'ятає модуль, вкладку й позицію прокрутки та відкриває курс там, де ви зупинилися.
+- **Оновлення** — перевірка GitHub Releases, фонове завантаження нової версії (Windows) і встановлення після перезапуску.
+
+### Windows
 
 Вимоги: Python 3.10+ та Microsoft Edge або Google Chrome (для версії з `start.bat`). Жодних `pip install` не потрібно — сервер використовує лише стандартну бібліотеку Python.
 
@@ -42,6 +45,27 @@ py app.py
 py app.py --no-window
 ```
 
+### macOS (Apple Silicon)
+
+Вимоги: macOS 12+, Python 3.10+ (для запуску з вихідників) та Google Chrome, Microsoft Edge або Brave.
+
+```bash
+./start.command
+```
+
+Готовий `.app` збирається **лише на Mac** (PyInstaller не вміє кроскомпілювати з Windows):
+
+```bash
+python3 -m pip install pyinstaller
+bash tools/build_app_macos.sh arm64      # або universal2
+```
+
+Результат: `portable/macos/B2 English Course.app`. На macOS дані застосунку зберігаються в `~/Library/Application Support/B2 English Course` (можна змінити через `B2_DATA_DIR`), бо `.app` у `/Applications` може бути лише для читання.
+
+### Оновлення
+
+Застосунок перевіряє останній реліз на GitHub під час запуску. На Windows нова версія завантажується у фоні й замінює exe при наступному запуску; на macOS архів завантажується, а заміна `.app` виконується вручну (автоматично заміняти запущений бандл небезпечно). Репозиторій приватний, тому потрібен GitHub-токен із доступом до нього: на цій машині підхоплюється токен `gh`, інакше вставте fine-grained token у **Налаштування → Оновлення** (зберігається в `data/github-token.txt`, не в бекапі). Якщо хочете, щоб оновлення працювали без токена, зробіть репозиторій публічним.
+
 Дані застосунку:
 
 | Шлях | Що там |
@@ -49,6 +73,7 @@ py app.py --no-window
 | `data/b2-app.db` | прогрес, повторення, нотатки, час занять, налаштування (SQLite) |
 | `data/app.log` | журнал запуску та помилок |
 | `data/browser-profile` | окремий профіль браузера, не змішується з особистим |
+| `data/github-token.txt` | токен для оновлень (необов'язково) |
 | `portable/data/` | те саме для портативного exe (PDF і Anki лежать у `materials/`) |
 
 Бекап — **Налаштування → Експортувати бекап** (один JSON-файл). Скидання прогресу — там само; нотатки, ім'я й налаштування залишаються.
@@ -130,9 +155,12 @@ powershell -ExecutionPolicy Bypass -File tools\build_exe.ps1
 Іконка генерується з `app/icon.svg`:
 
 ```powershell
-node tools/make_icon.mjs
+node tools/make_icon.mjs 1024
 python tools/make_ico.py
+python tools/make_icns.py
 ```
+
+`make_ico.py` створює Windows `.ico`, `make_icns.py` — macOS `.icns`; обидва працюють з будь-якої ОС (потрібен Pillow).
 
 Якщо Chrome встановлено в нестандартному місці, задайте змінну `CHROME_PATH`.
 
@@ -154,9 +182,14 @@ app/
   course-sync.js    синхронізація прогресу курсу з SQLite
   icon.svg          іконка (джерело)
   icon.ico          іконка для Windows/exe (генерується)
+  icon.icns         іконка для macOS (генерується)
 server.py           локальний HTTP-сервер і SQLite API
 app.py              запуск сервера та вікна Edge/Chrome
+paths.py            спільні шляхи й версія застосунку
+updater.py          перевірка/завантаження/встановлення оновлень
+VERSION             поточна версія застосунку
 start.bat           запуск застосунку у Windows
+start.command       запуск застосунку на macOS
 build.mjs           збірка HTML, PDF, Anki + валідація
 portable/           портативний exe (B2-English-Course.exe + README)
 tools/
@@ -166,11 +199,14 @@ tools/
   screenshot.mjs    smoke-тест інтерактиву
   appcheck.mjs      smoke-тест застосунку
   resumecheck.mjs   перевірка продовження з місця зупинки
+  updatercheck.py   перевірка оновлювача (мережа + самопідміна)
   viewcheck.mjs     перевірка верстки на різних ширинах
   themecheck.mjs    перевірка синхронізації теми
   make_icon.mjs     рендер іконки у PNG
   make_ico.py       пакування PNG у багаторозмірний .ico
+  make_icns.py      пакування PNG у .icns для macOS
   build_exe.ps1     збірка портативного exe через PyInstaller
+  build_app_macos.sh збірка .app для Apple Silicon (на macOS)
   contact_sheets.py контактні аркуші для візуальної перевірки PDF
 dist/               готові файли
 data/               база, логи й профіль браузера (створюється під час роботи)

@@ -12,6 +12,7 @@ $python = if ($env:PYTHON) { $env:PYTHON } else { "py" }
   --icon "$root\app\icon.ico" `
   --add-data "$root\app;app" `
   --add-data "$root\dist;dist" `
+  --add-data "$root\VERSION;." `
   --distpath "$root\portable" `
   --workpath "$root\build\pyinstaller" `
   --specpath "$root\build" `

@@ -23,22 +23,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+import paths
+import updater
+
 FROZEN = bool(getattr(sys, "frozen", False))
-if FROZEN:
-    # PyInstaller onefile: bundled resources live in the temp extraction dir,
-    # while user data must stay next to the executable (portable install).
-    ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
-    DATA_DIR = Path(sys.executable).resolve().parent / "data"
-else:
-    ROOT = Path(__file__).resolve().parent
-    DATA_DIR = ROOT / "data"
-APP_DIR = ROOT / "app"
-DIST_DIR = ROOT / "dist"
+ROOT = paths.RESOURCE_ROOT
+APP_DIR = paths.APP_DIR
+DIST_DIR = paths.DIST_DIR
+DATA_DIR = paths.DATA_DIR
 MATERIALS_DIR = DATA_DIR / "materials"
 DB_PATH = DATA_DIR / "b2-app.db"
 HOST = "127.0.0.1"
 PORT = 8765
-APP_VERSION = "1.0"
+APP_VERSION = paths.VERSION
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -237,6 +234,7 @@ def meta_payload() -> dict:
 def report_state() -> dict:
     with connect() as conn:
         return {
+            "app": {"version": APP_VERSION, "platform": sys.platform},
             "settings": read_settings(conn),
             "notes": read_notes(conn),
             "study": read_study(conn),
@@ -409,6 +407,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(report_state())
             elif path == "/api/meta":
                 self.send_json(meta_payload())
+            elif path == "/api/update":
+                self.send_json(updater.check())
             elif path == "/api/course-state":
                 with connect() as conn:
                     self.send_json(read_course_state(conn))
@@ -484,6 +484,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.save_settings(data)
             elif path == "/api/notes":
                 self.save_note(data)
+            elif path == "/api/update/check":
+                self.send_json(updater.check(force=True))
+            elif path == "/api/update/install":
+                result = updater.install()
+                self.send_json(result, 200 if result.get("ok") else 400)
+            elif path == "/api/update/token":
+                updater.save_token(str(data.get("token") or ""))
+                self.send_json({"ok": True, "hasToken": updater.has_token(), "update": updater.check(force=True)})
             elif path == "/api/open":
                 self.open_target(data)
             else:
