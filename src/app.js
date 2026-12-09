@@ -434,7 +434,7 @@
     const gap = g.gapfill.map((q, i) => {
       const key = `${m.id}.grammar.gap.${i + 1}`;
       ANSWERS.set(key, q.answer);
-      return `<div class="q" data-key="${key}" data-mod="${m.id}">
+      return `<div class="q" data-key="${key}" data-mod="${m.id}" data-ua="${attr(q.text)}">
         <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
         <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
         <div class="small muted" data-reveal="${key}" style="display:none"></div>
@@ -444,7 +444,7 @@
     const transform = g.transform.map((q, i) => {
       const key = `${m.id}.grammar.kw.${i + 1}`;
       ANSWERS.set(key, q.answer);
-      return `<div class="q transform" data-key="${key}" data-mod="${m.id}">
+      return `<div class="q transform" data-key="${key}" data-mod="${m.id}" data-ua="${attr(q.original)}">
         <span class="qn">${i + 1}.</span> <span class="orig">${esc(q.original)}</span>
         <div><span class="kw">${esc(q.keyword)}</span></div>
         <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}"><span class="feedback" data-fb="${key}"></span>${hintBtn(key)}</div>
@@ -563,7 +563,7 @@
     const wf = u.wordFormation.map((q, i) => {
       const key = `${m.id}.use.wf.${i + 1}`;
       ANSWERS.set(key, q.answer);
-      return `<div class="q" data-key="${key}" data-mod="${m.id}">
+      return `<div class="q" data-key="${key}" data-mod="${m.id}" data-ua="${attr(q.text)}">
         <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
         ${q.hint ? `<span class="given">${esc(q.hint)}</span>` : ""}
         <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
@@ -573,7 +573,7 @@
     const kw = u.keyWord.map((q, i) => {
       const key = `${m.id}.use.kw.${i + 1}`;
       ANSWERS.set(key, q.answer);
-      return `<div class="q transform" data-key="${key}" data-mod="${m.id}">
+      return `<div class="q transform" data-key="${key}" data-mod="${m.id}" data-ua="${attr(q.original)}">
         <span class="qn">${i + 1}.</span> <span class="orig">${esc(q.original)}</span>
         <div><span class="kw">${esc(q.keyword)}</span></div>
         <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}"><span class="feedback" data-fb="${key}"></span>${hintBtn(key)}</div>
@@ -1073,13 +1073,13 @@
     const answer = (ANSWERS.get(key) || [""])[0];
     const notes = grammarNotes(answer, wrapper);
     const notesHtml = notes.map((note) => `<br><span class="uk">${esc(note)}</span>`).join("");
-    const original = (wrapper.querySelector(".orig")?.textContent || "").trim();
+    const original = (wrapper.dataset.ua || wrapper.querySelector(".orig")?.textContent || "").trim();
     const translation = TRANSLATIONS[original] || "";
     const translationHtml = translation ? `<br><span class="uk">Переклад: ${esc(translation)}</span>` : "";
     const transform = wrapper.classList.contains("transform");
     const tip = transform
       ? "Ключове слово мусить бути у відповіді. Визначте час і структуру, які воно підказує, і змініть лише потрібну частину."
-      : "Перекладіть речення українською подумки: так легше зрозуміти, яка форма слова або який час потрібні.";
+      : "Зверніть увагу на час речення й на те, яка частина мови потрібна в пропуску.";
     let html = "";
     if (level === 1) {
       html = `<b>Підказка 1 з 3${automatic ? " (автоматично)" : ""}.</b> Слів у відповіді: ${answer.split(/\s+/).length}.`
