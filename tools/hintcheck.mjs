@@ -69,6 +69,27 @@ await page.keyboard.press("Enter");
 await sleep(200);
 console.log("auto hint after 2 tries:", await page.$eval(aBox, (el) => el.innerText.replace(/\n+/g, " | ").slice(0, 140)));
 
+// Gap-fill: wrong form, automatic hint, grammar notes, then the fixed form.
+const gKey = "1.grammar.gap.1";
+const gInput = `[data-key="${gKey}"] [data-input]`;
+const gFb = `[data-key="${gKey}"] [data-fb]`;
+const gBox = `[data-key="${gKey}"] [data-reveal]`;
+await clearAndType(gInput, "have know");
+await page.keyboard.press("Enter");
+await sleep(120);
+await page.keyboard.press("Enter");
+await sleep(200);
+console.log("gap auto hint:", await page.$eval(gBox, (el) => el.innerText.replace(/\n+/g, " | ").slice(0, 140)));
+await page.$eval(`[data-key="${gKey}"] [data-act="hint"]`, (el) => el.scrollIntoView({ block: "center" }));
+await page.click(`[data-key="${gKey}"] [data-act="hint"]`);
+await sleep(120);
+await page.click(`[data-key="${gKey}"] [data-act="hint"]`);
+await sleep(120);
+console.log("gap hint 3:", await page.$eval(gBox, (el) => el.innerText.replace(/\n+/g, " | ").slice(0, 260)));
+await clearAndType(gInput, "have known");
+await sleep(250);
+console.log("gap corrected:", await page.$eval(gFb, (el) => `${el.textContent} [${el.className}]`));
+
 await page.screenshot({ path: "tmp/hint-check.png" });
 console.log("errors:", errors.length ? errors : "none");
 await browser.close();

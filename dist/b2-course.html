@@ -1774,11 +1774,50 @@ body.embed .content { max-width: 1120px; padding: 30px 38px 90px; }
     }).join(" ");
   }
 
+  function grammarNotes(answer, wrapper) {
+    const answerText = ` ${answer.toLowerCase()} `;
+    const sentenceRaw = wrapper.querySelector(".sentence")?.textContent || "";
+    const sentence = sentenceRaw.toLowerCase();
+    const prefix = (wrapper.querySelector(".line > span")?.textContent || "").toLowerCase();
+    const combined = ` ${prefix} ${answerText} `;
+    const context = ` ${sentence} ${answerText} `;
+    const notes = [];
+    const base = (sentenceRaw.match(/\(([^)]+)\)/) || [])[1];
+    if (base) {
+      const words = answer.split(/\s+/);
+      const last = words[words.length - 1].toLowerCase();
+      if (last.startsWith(base.toLowerCase()) && last !== base.toLowerCase()) {
+        notes.push(`Базова форма: ${base} → ${last}.`);
+      }
+    }
+    if (/\b(have|has) been\b/.test(combined) && /ing\b/.test(combined)) notes.push("Present Perfect Continuous: have/has been + V-ing.");
+    else if (/\bhad been\b/.test(combined) && /ing\b/.test(combined)) notes.push("Past Perfect Continuous: had been + V-ing.");
+    else if (/\bwill have\b/.test(combined)) notes.push("Future Perfect: will have + V3.");
+    else if (/\bwould have\b/.test(combined)) notes.push("would have + V3 (третя умовна).");
+    else if (/\bhad\b/.test(combined)) notes.push("Past Perfect: had + V3.");
+    else if (/\b(have|has)\b/.test(combined)) notes.push("Present Perfect: have/has + V3 (третя форма дієслова).");
+    if (/\bsince\b/.test(context)) notes.push("since + момент початку (since 2020, since school) → Present Perfect.");
+    if (/\bfor\b/.test(context) && /\b(have|has|had)\b/.test(combined)) notes.push("for + тривалість (for two years) разом із Perfect.");
+    if (/\bdespite\b/.test(answerText)) notes.push("despite + іменник або -ing.");
+    if (/\balthough\b/.test(answerText)) notes.push("although + повне речення.");
+    if (/\bwish\b/.test(answerText)) notes.push("wish + Past Simple (тепер) / Past Perfect (минуле).");
+    if (/\bwould rather\b/.test(answerText)) notes.push("would rather + інфінітив без to.");
+    if (/\bused to\b/.test(answerText)) notes.push("used to + інфінітив (минула звичка).");
+    if (/\bneedn't\b/.test(answerText)) notes.push("needn't + інфінітив.");
+    if (/\benough\b/.test(answerText)) notes.push("enough після прикметника, перед іменником.");
+    if (/\btoo\b/.test(answerText)) notes.push("too + прикметник (занадто).");
+    if (/\bsuch\b/.test(answerText)) notes.push("such + (a/an) + прикметник + іменник.");
+    else if (/\bso\b/.test(answerText) && !/\bso that\b/.test(answerText)) notes.push("so + прикметник/прислівник.");
+    return notes.slice(0, 3);
+  }
+
   function showHint(wrapper, key, automatic) {
     if (!wrapper) return;
     const level = Math.min((HINTS.get(key) || 0) + 1, 3);
     HINTS.set(key, level);
     const answer = (ANSWERS.get(key) || [""])[0];
+    const notes = grammarNotes(answer, wrapper);
+    const notesHtml = notes.map((note) => `<br><span class="uk">${esc(note)}</span>`).join("");
     const transform = wrapper.classList.contains("transform");
     const tip = transform
       ? "Ключове слово мусить бути у відповіді. Визначте час і структуру, які воно підказує, і змініть лише потрібну частину."
@@ -1790,9 +1829,11 @@ body.embed .content { max-width: 1120px; padding: 30px 38px 90px; }
         + `<br><span class="uk">${esc(tip)}</span>`;
     } else if (level === 2) {
       html = `<b>Підказка 2 з 3.</b> Почніть так: <code>${esc(maskAnswer(answer, 1))}</code>`
+        + notesHtml
         + `<br><span class="uk">Перевірте час, прийменник, порядок слів і форму дієслова.</span>`;
     } else {
       html = `<b>Відповідь:</b> <code>${esc(answer)}</code>`
+        + notesHtml
         + `<br><span class="uk">Введіть її самостійно, щоб зафіксувати результат, і розберіть, чому саме така форма.</span>`;
     }
     const box = $(`[data-reveal="${key}"]`, wrapper);
