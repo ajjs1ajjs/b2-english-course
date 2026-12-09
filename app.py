@@ -64,14 +64,18 @@ def browser_candidates() -> list[str]:
     program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
     program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
     if local:
-        items.append(str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe"))
+        items.append(str(Path(local) / "Google" / "Chrome" / "Application" / "chrome.exe"))
     items += [
-        str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-        str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+        # Chrome first: a fresh Chrome profile does not inherit the Windows
+        # account and shows no Edge sync/sign-in prompts.
         str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
         str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+        str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe") if local else "",
+        str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+        str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
     ]
-    for name in ("msedge", "chrome"):
+    items = [item for item in items if item]
+    for name in ("chrome", "msedge"):
         found = shutil.which(name)
         if found:
             items.append(found)
@@ -85,12 +89,43 @@ def browser_candidates() -> list[str]:
     return unique
 
 
+def profile_dir() -> Path:
+    return DATA_DIR / "browser-profile"
+
+
+def profile_browser_count(profile: Path) -> int:
+    """Count Chrome/Edge processes using our profile (Windows).
+
+    When a browser is already running with this profile, a new launch just
+    hands the URL over and exits. Counting the remaining processes lets the
+    server stay alive while that window is still open.
+    """
+    if sys.platform != "win32":
+        return 0
+    escaped = str(profile).replace("'", "''")
+    script = (
+        "$n = 0; "
+        "Get-CimInstance Win32_Process | "
+        "Where-Object { ($_.Name -eq 'msedge.exe' -or $_.Name -eq 'chrome.exe') "
+        f"-and $_.CommandLine -like '*{escaped}*' }} | "
+        "ForEach-Object { $n++ }; $n"
+    )
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+            capture_output=True, text=True, timeout=20,
+        )
+        return int(res.stdout.strip() or 0)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return 0
+
+
 def launch_window() -> subprocess.Popen | None:
     browsers = browser_candidates()
     if not browsers:
         return None
     exe = browsers[0]
-    profile = DATA_DIR / "browser-profile"
+    profile = profile_dir()
     profile.mkdir(parents=True, exist_ok=True)
     args = [
         exe,
@@ -100,6 +135,7 @@ def launch_window() -> subprocess.Popen | None:
         "--no-first-run",
         "--no-default-browser-check",
         "--disable-background-mode",
+        "--disable-sync",
         "--disable-features=Translate,MediaRouter",
         "--lang=uk",
     ]
@@ -175,7 +211,17 @@ def run() -> int:
         except KeyboardInterrupt:
             pass
     else:
+        started = time.time()
         proc.wait()
+        if time.time() - started < 8:
+            # The browser hands the URL to an already running instance and
+            # exits. Keep the server up while that window is still open.
+            time.sleep(1.5)
+            profile = profile_dir()
+            if profile_browser_count(profile) > 0:
+                log("window still open in another browser process; waiting for it to close")
+                while profile_browser_count(profile) > 0:
+                    time.sleep(3)
 
     log("window closed; stopping server")
     server.shutdown()
