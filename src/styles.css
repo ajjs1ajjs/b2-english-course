@@ -344,6 +344,19 @@ p { margin: 0 0 1em; }
 .feedback { font-size: 12.5px; margin-left: 6px; }
 .feedback.ok { color: var(--ok); }
 .feedback.bad { color: var(--danger); }
+.hint-btn {
+  margin-left: 8px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px;
+  background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; vertical-align: middle;
+}
+.hint-btn:hover { border-color: var(--accent); color: var(--accent); }
+.hint-box {
+  margin-top: 8px; padding: 9px 12px; border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0; background: var(--accent-soft); color: var(--ink);
+  font-size: 12.8px; line-height: 1.55;
+}
+.hint-box b { color: var(--accent); }
+.hint-box code { padding: 1px 5px; border-radius: 4px; background: rgba(127, 127, 127, .14); font-size: 12px; }
+.hint-box .uk { color: var(--muted); font-style: italic; }
 .answer-reveal { color: var(--accent-ink); font-weight: 600; }
 
 .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }

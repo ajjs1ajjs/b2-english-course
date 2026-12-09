@@ -435,7 +435,7 @@
       ANSWERS.set(key, q.answer);
       return `<div class="q" data-key="${key}" data-mod="${m.id}">
         <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
-        <span class="feedback" data-fb="${key}"></span>
+        <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
         <div class="small muted" data-reveal="${key}" style="display:none"></div>
       </div>`;
     }).join("");
@@ -446,7 +446,7 @@
       return `<div class="q transform" data-key="${key}" data-mod="${m.id}">
         <span class="qn">${i + 1}.</span> <span class="orig">${esc(q.original)}</span>
         <div><span class="kw">${esc(q.keyword)}</span></div>
-        <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}"><span class="feedback" data-fb="${key}"></span></div>
+        <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}"><span class="feedback" data-fb="${key}"></span>${hintBtn(key)}</div>
         <div class="small muted" data-reveal="${key}" style="display:none"></div>
       </div>`;
     }).join("");
@@ -493,6 +493,12 @@
   /* ---------------- MCQ shared ---------------- */
   const ANSWERS = new Map();
   const MCQS = new Map();
+  const HINTS = new Map();
+  const ATTEMPTS = new Map();
+
+  function hintBtn(key) {
+    return `<button class="hint-btn" type="button" data-act="hint" data-hint-key="${key}">Підказка</button>`;
+  }
 
   function mcqHTML(q, key, n, mid) {
     MCQS.set(key, q);
@@ -559,7 +565,7 @@
       return `<div class="q" data-key="${key}" data-mod="${m.id}">
         <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
         ${q.hint ? `<span class="given">${esc(q.hint)}</span>` : ""}
-        <span class="feedback" data-fb="${key}"></span>
+        <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
         <div class="small muted" data-reveal="${key}" style="display:none"></div>
       </div>`;
     }).join("");
@@ -569,7 +575,7 @@
       return `<div class="q transform" data-key="${key}" data-mod="${m.id}">
         <span class="qn">${i + 1}.</span> <span class="orig">${esc(q.original)}</span>
         <div><span class="kw">${esc(q.keyword)}</span></div>
-        <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}"><span class="feedback" data-fb="${key}"></span></div>
+        <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}"><span class="feedback" data-fb="${key}"></span>${hintBtn(key)}</div>
         <div class="small muted" data-reveal="${key}" style="display:none"></div>
       </div>`;
     }).join("");
@@ -899,6 +905,7 @@
     else if (act === "mcq") { answerMCQ(el); }
     else if (act === "check-group") { checkGroup(el.dataset.group); }
     else if (act === "reveal-group") { revealGroup(el.dataset.group); }
+    else if (act === "hint") { showHint(el.closest("[data-key]"), el.dataset.hintKey, false); }
     else if (act === "toggle-done") {
       const mod = el.dataset.mod, key = el.dataset.key;
       PROGRESS[mod] = PROGRESS[mod] || {};
@@ -946,6 +953,21 @@
   });
 
   document.addEventListener("input", (e) => {
+    if (e.target.matches("[data-input]")) {
+      const wrapper = e.target.closest("[data-key]");
+      if (!wrapper) return;
+      const key = wrapper.dataset.key;
+      const fb = $(`[data-fb="${key}"]`, wrapper);
+      const accepted = (ANSWERS.get(key) || []).map(norm);
+      if (accepted.includes(norm(e.target.value))) {
+        // Record a corrected answer immediately, without waiting for Enter.
+        checkInput(wrapper);
+      } else {
+        e.target.classList.remove("ok", "bad");
+        if (fb && fb.textContent) { fb.textContent = ""; fb.className = "feedback"; }
+      }
+      return;
+    }
     if (e.target.matches("[data-act='filter']")) {
       const q = norm(e.target.value);
       const table = document.getElementById(e.target.dataset.target);
@@ -979,11 +1001,59 @@
     if (!value) return;
     if (accepted.includes(value)) {
       input.classList.remove("bad"); input.classList.add("ok");
-      if (fb) { fb.textContent = "✓ Correct"; fb.className = "feedback ok"; }
+      if (fb) { fb.textContent = "✓ Правильно"; fb.className = "feedback ok"; }
+      HINTS.delete(key); ATTEMPTS.delete(key);
+      const box = $(`[data-reveal="${key}"]`, wrapper);
+      if (box) box.style.display = "none";
       markKey(mod, key);
     } else {
+      const tries = (ATTEMPTS.get(key) || 0) + 1;
+      ATTEMPTS.set(key, tries);
       input.classList.remove("ok"); input.classList.add("bad");
-      if (fb) { fb.textContent = "✕ Not quite — спробуйте ще"; fb.className = "feedback bad"; }
+      if (fb) {
+        fb.textContent = tries >= 3
+          ? "✕ Ще не те. Скористайтеся «Підказка» або «Показати відповіді»."
+          : "✕ Ще не те — спробуйте ще раз";
+        fb.className = "feedback bad";
+      }
+      if (tries >= 2) showHint(wrapper, key, true);
+    }
+  }
+
+  function maskAnswer(answer, revealedWords) {
+    return answer.split(/\s+/).map((word, i) => {
+      if (/^[\d.,!?;:—–-]+$/.test(word)) return word;
+      if (i < revealedWords) return word;
+      return word.charAt(0) + "_".repeat(Math.max(1, word.length - 1));
+    }).join(" ");
+  }
+
+  function showHint(wrapper, key, automatic) {
+    if (!wrapper) return;
+    const level = Math.min((HINTS.get(key) || 0) + 1, 3);
+    HINTS.set(key, level);
+    const answer = (ANSWERS.get(key) || [""])[0];
+    const transform = wrapper.classList.contains("transform");
+    const tip = transform
+      ? "Ключове слово мусить бути у відповіді. Визначте час і структуру, які воно підказує, і змініть лише потрібну частину."
+      : "Перекладіть речення українською подумки: так легше зрозуміти, яка форма слова або який час потрібні.";
+    let html = "";
+    if (level === 1) {
+      html = `<b>Підказка 1 з 3${automatic ? " (автоматично)" : ""}.</b> Слів у відповіді: ${answer.split(/\s+/).length}.`
+        + `<br>Структура: <code>${esc(maskAnswer(answer, 0))}</code>`
+        + `<br><span class="uk">${esc(tip)}</span>`;
+    } else if (level === 2) {
+      html = `<b>Підказка 2 з 3.</b> Почніть так: <code>${esc(maskAnswer(answer, 1))}</code>`
+        + `<br><span class="uk">Перевірте час, прийменник, порядок слів і форму дієслова.</span>`;
+    } else {
+      html = `<b>Відповідь:</b> <code>${esc(answer)}</code>`
+        + `<br><span class="uk">Введіть її самостійно, щоб зафіксувати результат, і розберіть, чому саме така форма.</span>`;
+    }
+    const box = $(`[data-reveal="${key}"]`, wrapper);
+    if (box) {
+      box.style.display = "block";
+      box.className = "hint-box";
+      box.innerHTML = html;
     }
   }
 
@@ -1006,7 +1076,7 @@
       input.value = (ANSWERS.get(key) || [""])[0];
       input.classList.remove("bad"); input.classList.add("ok");
       const fb = $(`[data-fb="${key}"]`, w);
-      if (fb) { fb.textContent = "→ correct answer"; fb.className = "feedback ok"; }
+      if (fb) { fb.textContent = "→ правильна відповідь"; fb.className = "feedback ok"; }
       const rev = $(`[data-reveal="${key}"]`, w);
       if (rev) rev.style.display = "none";
     });
