@@ -143,6 +143,40 @@
 
   function go(hash) { location.hash = hash; }
 
+  /* ---------------- resume: remember where the reader stopped ---------------- */
+  const SCROLL_KEY = "b2.scroll";
+  const LAST_HASH_KEY = "b2.lastHash";
+  const scrollMemory = store.get(SCROLL_KEY, {}) || {};
+  let scrollSaveTimer = null;
+  let lastRenderedHash = location.hash || "#/";
+
+  function currentHash() { return location.hash || "#/"; }
+
+  function saveScroll() {
+    const top = Math.round(window.scrollY || document.documentElement.scrollTop || 0);
+    if (scrollMemory[lastRenderedHash] === top) return;
+    scrollMemory[lastRenderedHash] = top;
+    const keys = Object.keys(scrollMemory);
+    if (keys.length > 150) delete scrollMemory[keys[0]];
+    store.set(SCROLL_KEY, scrollMemory);
+  }
+
+  function notifyLocation() {
+    const hash = currentHash();
+    store.set(LAST_HASH_KEY, hash);
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "b2:location", hash }, "*");
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  window.addEventListener("scroll", () => {
+    if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(saveScroll, 200);
+  }, { passive: true });
+  window.addEventListener("pagehide", saveScroll);
+
   function render() {
     stopSpeech();
     const r = parseHash();
@@ -155,7 +189,9 @@
     else if (r.view === "test") view.innerHTML = r.kind === "final" ? renderTestPage(FINAL, "final") : renderTestPage(DIAG, "diagnostic");
     else view.innerHTML = renderHome();
     wireScreen();
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    lastRenderedHash = currentHash();
+    const top = scrollMemory[lastRenderedHash] || 0;
+    window.scrollTo({ top, behavior: "instant" in window ? "instant" : "auto" });
   }
 
   function updateSidebar(r) {
@@ -925,7 +961,11 @@
     }
   });
 
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => {
+    saveScroll();
+    notifyLocation();
+    render();
+  });
 
   function checkInput(wrapper) {
     if (!wrapper) return;
@@ -1334,6 +1374,11 @@
   /* ---------------- init ---------------- */
   document.documentElement.dataset.theme = THEME;
   const isPrint = new URLSearchParams(location.search).has("print");
+  if (!isPrint && "scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (!isPrint && !location.hash) {
+    const lastHash = store.get(LAST_HASH_KEY, "");
+    if (lastHash) history.replaceState(null, "", lastHash);
+  }
   if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
   window.addEventListener("message", (e) => {
     if (e.data && e.data.type === "b2:theme") {
@@ -1351,6 +1396,7 @@
     }
   } else {
     render();
+    notifyLocation();
   }
 
   const params = new URLSearchParams(location.search);

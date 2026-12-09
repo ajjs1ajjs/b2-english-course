@@ -62,6 +62,7 @@ DEFAULT_SETTINGS = {
     "weekly_goal": 180,
     "theme": "light",
     "last_view": "dashboard",
+    "last_hash": "#/",
 }
 
 ALLOWED_VIEWS = {"dashboard", "course", "review", "pdf", "anki", "notes", "settings"}
@@ -364,7 +365,7 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 self.wfile.write(chunk)
                 remaining -= len(chunk)
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         finally:
             fh.close()
@@ -441,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.serve_static(DIST_DIR, path[len("/dist/"):])
             else:
                 self.send_error_json(404, "not found")
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception as exc:  # keep the app alive on unexpected errors
             sys.stderr.write(f"GET {path} failed: {exc}\n")
@@ -489,7 +490,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error_json(404, "not found")
         except ValueError as exc:
             self.send_error_json(400, str(exc))
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception as exc:
             sys.stderr.write(f"POST {path} failed: {exc}\n")
@@ -508,7 +509,7 @@ class Handler(BaseHTTPRequestHandler):
             with connect() as conn:
                 conn.execute("DELETE FROM notes WHERE id = ?", (int(match.group(1)),))
             self.send_json({"ok": True})
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception as exc:
             sys.stderr.write(f"DELETE {path} failed: {exc}\n")
@@ -554,6 +555,10 @@ class Handler(BaseHTTPRequestHandler):
             updates["theme"] = data["theme"]
         if data.get("last_view") in ALLOWED_VIEWS:
             updates["last_view"] = data["last_view"]
+        if "last_hash" in data:
+            last_hash = str(data["last_hash"])[:200]
+            if re.fullmatch(r"#(?:/[A-Za-z0-9_\-/]*)?", last_hash):
+                updates["last_hash"] = last_hash
         with connect() as conn:
             for key, value in updates.items():
                 conn.execute(

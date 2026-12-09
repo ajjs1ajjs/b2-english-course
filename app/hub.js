@@ -786,6 +786,22 @@
     return state.view === "course" || state.view === "pdf";
   }
 
+  function updateNavActive() {
+    const view = state.view;
+    $$(".nav-item").forEach((btn) => {
+      let active = false;
+      if (view === "course" && btn.dataset.view === "course") {
+        active = btn.dataset.hash ? btn.dataset.hash === state.courseHash : state.courseHash !== "#/review";
+      } else if (view !== "course") {
+        active = btn.dataset.view === view && !btn.dataset.hash;
+      }
+      btn.classList.toggle("active", active);
+    });
+    $("#crumbTitle").textContent = view === "course" && state.courseHash === "#/review"
+      ? VIEW_TITLES.review
+      : VIEW_TITLES[view];
+  }
+
   function navigate(view, options = {}) {
     flushStudy();
     if (view === "review") { view = "course"; options.hash = "#/review"; }
@@ -796,19 +812,7 @@
     document.body.dataset.view = view;
 
     $$(".view").forEach((el) => el.classList.toggle("active", el.id === "view-" + view));
-
-    $$(".nav-item").forEach((btn) => {
-      let active = false;
-      if (view === "course" && btn.dataset.view === "course") {
-        active = btn.dataset.hash ? btn.dataset.hash === state.courseHash : state.courseHash !== "#/review";
-      } else if (view !== "course") {
-        active = btn.dataset.view === view && !btn.dataset.hash;
-      }
-      btn.classList.toggle("active", active);
-    });
-
-    const title = view === "course" && state.courseHash === "#/review" ? VIEW_TITLES.review : VIEW_TITLES[view];
-    $("#crumbTitle").textContent = title;
+    updateNavActive();
 
     if (view === "dashboard") renderDashboard();
     else if (view === "course") openCourse(state.courseHash);
@@ -819,7 +823,9 @@
     if (!options.silent) {
       window.scrollTo({ top: 0, behavior: "auto" });
       const lastView = view === "course" && state.courseHash === "#/review" ? "review" : view;
-      api("/api/settings", { method: "POST", body: { last_view: lastView } }).catch(() => {});
+      const payload = { last_view: lastView };
+      if (view === "course") payload.last_hash = state.courseHash || "#/";
+      api("/api/settings", { method: "POST", body: payload }).catch(() => {});
     }
 
     if (isStudyView()) state.lastTick = Date.now();
@@ -1032,6 +1038,19 @@
     }
 
     window.addEventListener("message", async (event) => {
+      if (event.origin !== location.origin) return;
+      if (event.data && event.data.type === "b2:location" && typeof event.data.hash === "string") {
+        const hash = event.data.hash;
+        if (!/^#(?:\/[A-Za-z0-9_\-/]*)?$/.test(hash) || hash === state.courseHash) return;
+        state.courseHash = hash;
+        try { localStorage.setItem("b2.hub.courseHash", hash); } catch (e) { /* ignore */ }
+        updateNavActive();
+        api("/api/settings", {
+          method: "POST",
+          body: { last_view: hash === "#/review" ? "review" : "course", last_hash: hash },
+        }).catch(() => {});
+        return;
+      }
       if (!event.data || event.data.type !== "b2:course-state") return;
       try {
         const course = await api("/api/course-state");
@@ -1058,9 +1077,13 @@
 
       let storedHash = "#/";
       try { storedHash = localStorage.getItem("b2.hub.courseHash") || "#/"; } catch (e) { /* ignore */ }
+      const savedHash = typeof data.settings.last_hash === "string" && /^#(?:\/[A-Za-z0-9_\-/]*)?$/.test(data.settings.last_hash)
+        ? data.settings.last_hash
+        : "";
+      const resumeHash = savedHash || storedHash || "#/";
       const last = data.settings.last_view;
       if (last === "review") navigate("course", { hash: "#/review", silent: true });
-      else if (last === "course") navigate("course", { hash: storedHash || "#/", silent: true });
+      else if (last === "course") navigate("course", { hash: resumeHash, silent: true });
       else if (last && last !== "dashboard" && VIEW_TITLES[last]) navigate(last, { silent: true });
       else navigate("dashboard", { silent: true });
 
