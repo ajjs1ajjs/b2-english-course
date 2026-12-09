@@ -12,12 +12,7 @@ if FROZEN:
     # PyInstaller: bundled resources live in the extraction/bundle directory.
     RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
     EXE_DIR = Path(sys.executable).resolve().parent
-    if sys.platform == "darwin":
-        # A .app bundle may live in read-only /Applications, so user data goes
-        # to Application Support. Set B2_DATA_DIR to keep it portable instead.
-        DATA_DIR = Path.home() / "Library" / "Application Support" / "B2 English Course"
-    else:
-        DATA_DIR = EXE_DIR / "data"
+    DATA_DIR = EXE_DIR / "data"
 else:
     RESOURCE_ROOT = Path(__file__).resolve().parent
     EXE_DIR = RESOURCE_ROOT

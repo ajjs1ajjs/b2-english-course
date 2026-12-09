@@ -489,9 +489,6 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/update/install":
                 result = updater.install()
                 self.send_json(result, 200 if result.get("ok") else 400)
-            elif path == "/api/update/token":
-                updater.save_token(str(data.get("token") or ""))
-                self.send_json({"ok": True, "hasToken": updater.has_token(), "update": updater.check(force=True)})
             elif path == "/api/open":
                 self.open_target(data)
             else:

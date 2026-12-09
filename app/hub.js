@@ -690,7 +690,6 @@
   /* ---------------- settings ---------------- */
   function updatePlatform(update) {
     const platform = update && update.platform;
-    if (platform === "darwin") return "macOS · Apple Silicon";
     if (platform === "win32") return "Windows";
     return platform || "ця платформа";
   }
@@ -698,8 +697,7 @@
   function updateMessage(update) {
     if (!update) return { kind: "muted", text: "Перевіряю оновлення…" };
     if (update.pending) return { kind: "ok", text: `Оновлення${update.latest ? " " + update.latest : ""} завантажено. Воно встановиться після перезапуску.` };
-    if (update.error === "no-token") return { kind: "warn", text: "Для перевірки оновлень у приватному репозиторії потрібен GitHub-токен." };
-    if (update.error === "auth") return { kind: "error", text: "GitHub не прийняв токен (або немає доступу до репозиторію)." };
+    if (update.error === "auth") return { kind: "error", text: "GitHub не дав доступу до релізів (можливо, вичерпано ліміт запитів)." };
     if (update.error === "offline") return { kind: "warn", text: "Немає зв'язку з GitHub. Перевірте інтернет." };
     if (update.error === "no-asset") return { kind: "warn", text: `Версія ${update.latest} є, але для ${updatePlatform(update)} ще немає готової збірки.` };
     if (update.error === "bad-response") return { kind: "error", text: "Не вдалося прочитати відповідь GitHub." };
@@ -758,12 +756,6 @@
             <button class="btn" type="button" data-act="update-check">Перевірити</button>
             ${canInstall ? `<button class="btn btn-primary" type="button" data-act="update-install">Оновити до ${esc(update.latest)}</button>` : ""}
           </div>
-          <details class="update-token">
-            <summary>Токен доступу${update && update.has_token ? " · налаштовано" : ""}</summary>
-            <p class="note-hint">Потрібен лише для приватного репозиторію. Створіть fine-grained token із доступом «read» до цього репозиторію і вставте його тут. Зберігається у <code>data/github-token.txt</code> і не потрапляє в бекап.</p>
-            <label class="field"><span>GitHub token</span><input type="password" id="updateToken" autocomplete="off" placeholder="ghp_…"></label>
-            <button class="btn btn-sm" type="button" data-act="update-token">Зберегти токен</button>
-          </details>
         </div>
 
         <div class="panel-card setting-card">
@@ -827,22 +819,8 @@
     }
   }
 
-  async function saveUpdateToken() {
-    const input = $("#updateToken");
-    const token = input ? input.value.trim() : "";
-    try {
-      const res = await api("/api/update/token", { method: "POST", body: { token } });
-      state.update = res.update;
-      toast(res.hasToken ? "Токен збережено" : "Токен видалено");
-      if (state.view === "settings") renderSettings();
-    } catch (err) {
-      toast(err.message || "Не вдалося зберегти токен", "error");
-    }
-  }
-
   function autoUpdate(update) {
     if (!update || !update.update_available || !update.can_install || update.pending) return;
-    if (update.platform !== "win32") return; // macOS: ask before replacing the app
     api("/api/update/install", { method: "POST" })
       .then((res) => {
         state.update = Object.assign({}, update, { pending: Boolean(res.pending) });
@@ -1053,12 +1031,6 @@
     if (event.target.closest('[data-act="update-install"]')) {
       event.preventDefault();
       installUpdate();
-      return;
-    }
-
-    if (event.target.closest('[data-act="update-token"]')) {
-      event.preventDefault();
-      saveUpdateToken();
       return;
     }
 

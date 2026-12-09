@@ -60,27 +60,18 @@ def browser_candidates() -> list[str]:
     env = os.environ.get("B2_BROWSER")
     if env:
         items.append(env)
-    if sys.platform == "darwin":
-        home = Path.home()
-        for base in (Path("/Applications"), home / "Applications"):
-            items += [
-                str(base / "Google Chrome.app" / "Contents" / "MacOS" / "Google Chrome"),
-                str(base / "Microsoft Edge.app" / "Contents" / "MacOS" / "Microsoft Edge"),
-                str(base / "Brave Browser.app" / "Contents" / "MacOS" / "Brave Browser"),
-            ]
-    else:
-        local = os.environ.get("LOCALAPPDATA", "")
-        program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
-        program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
-        if local:
-            items.append(str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe"))
-        items += [
-            str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-            str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-            str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
-            str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
-        ]
-    for name in ("msedge", "chrome", "google-chrome", "chromium"):
+    local = os.environ.get("LOCALAPPDATA", "")
+    program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+    program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    if local:
+        items.append(str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe"))
+    items += [
+        str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+        str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+        str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+        str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+    ]
+    for name in ("msedge", "chrome"):
         found = shutil.which(name)
         if found:
             items.append(found)
