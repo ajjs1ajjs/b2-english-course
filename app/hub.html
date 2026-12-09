@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 English Course — твій курс</title>
+<link rel="icon" href="/app/icon.ico" sizes="any">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/hub.css">
+</head>
+<body data-view="dashboard">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">B2</div>
+      <div class="brand-text">
+        <b>English Course</b>
+        <span>Upper-Intermediate</span>
+      </div>
+    </div>
+
+    <div class="side-label">Навчання</div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Панель</span>
+      </button>
+      <button class="nav-item" data-view="course" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8 7h8"/></svg>
+        <span>Курс</span>
+      </button>
+      <button class="nav-item" data-view="course" data-hash="#/review" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+        <span>Повторення слів</span>
+        <span class="nav-badge" id="dueBadge">0</span>
+      </button>
+      <button class="nav-item" data-view="pdf" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <span>PDF-зошит</span>
+      </button>
+    </nav>
+
+    <div class="side-label">Матеріали</div>
+    <nav class="nav">
+      <button class="nav-item" data-view="anki" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/></svg>
+        <span>Anki-колода</span>
+      </button>
+      <button class="nav-item" data-view="notes" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Нотатки</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="streak-box">
+        <div class="streak-flame">◆</div>
+        <div><b id="sideStreak">0 днів</b><span>серія занять</span></div>
+      </div>
+      <button class="nav-item nav-settings" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        <span>Налаштування</span>
+      </button>
+      <div class="side-version">v1.0 · працює офлайн</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span class="crumb-dot"></span><span id="crumbTitle">Панель</span></div>
+      <div class="top-actions">
+        <div class="goal-pill" title="Скільки хвилин цього тижня">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+          <b id="weekGoal">0 / 180 хв</b>
+        </div>
+        <div class="streak-pill" title="Дні поспіль">
+          <span class="flame">🔥</span><b id="topStreak">0</b>
+        </div>
+        <button class="icon-btn" id="refreshBtn" type="button" title="Оновити дані" aria-label="Оновити дані">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" title="Змінити тему" aria-label="Змінити тему">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="views">
+      <section class="view active" id="view-dashboard">
+        <div id="dashboardRoot"></div>
+      </section>
+
+      <section class="view" id="view-course">
+        <div class="frame-shell">
+          <div class="frame-bar">
+            <div class="frame-title"><span class="pulse"></span><b>Інтерактивний курс</b><span>лексика · граматика · практика</span></div>
+            <div class="frame-actions">
+              <button class="btn btn-sm" type="button" data-course-hash="#/">Огляд курсу</button>
+              <button class="btn btn-sm" type="button" data-course-hash="#/review">Повторення</button>
+              <button class="icon-btn" type="button" data-act="reload-course" title="Перезавантажити" aria-label="Перезавантажити">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              </button>
+            </div>
+          </div>
+          <iframe id="courseFrame" title="Інтерактивний курс"></iframe>
+        </div>
+      </section>
+
+      <section class="view" id="view-pdf">
+        <div class="frame-shell">
+          <div class="frame-bar">
+            <div class="frame-title"><span class="pulse"></span><b>PDF-зошит</b><span>115 сторінок · A4</span></div>
+            <div class="frame-actions">
+              <button class="btn btn-sm" type="button" data-open="pdf">Відкрити в системі</button>
+              <a class="btn btn-sm" href="/pdf" download="b2-course.pdf">Завантажити</a>
+            </div>
+          </div>
+          <iframe id="pdfFrame" src="/pdf#view=FitH" title="PDF-зошит"></iframe>
+        </div>
+      </section>
+
+      <section class="view" id="view-anki"><div id="ankiRoot"></div></section>
+      <section class="view" id="view-notes"><div id="notesRoot"></div></section>
+      <section class="view" id="view-settings"><div id="settingsRoot"></div></section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="boot" id="boot">
+  <div class="boot-mark">B2</div>
+  <div class="boot-line"></div>
+  <span>Готуємо твій курс…</span>
+</div>
+
+<script src="/app/hub.js"></script>
+</body>
+</html>

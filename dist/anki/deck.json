@@ -1,0 +1,3151 @@
+{
+  "deckName": "B2 English · Vocabulary",
+  "cards": [
+    {
+      "front": "outgoing",
+      "back": "товариський, відкритий",
+      "example": "She's very outgoing and makes friends wherever she goes.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "reserved",
+      "back": "стриманий",
+      "example": "He seems reserved at first, but he opens up once you know him.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "considerate",
+      "back": "уважний до інших",
+      "example": "It was considerate of him to call and check on you.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "ambitious",
+      "back": "амбітний",
+      "example": "He's ambitious and wants to run his own company by thirty.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "easy-going",
+      "back": "невимушений, спокійний",
+      "example": "My flatmate is easy-going; nothing ever bothers her.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "stubborn",
+      "back": "впертий",
+      "example": "He's too stubborn to admit that he was wrong.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "sensitive",
+      "back": "чутливий",
+      "example": "She's sensitive to criticism, so choose your words carefully.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "self-confident",
+      "back": "впевнений у собі",
+      "example": "Years of performing made him remarkably self-confident.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "sociable",
+      "back": "комунікабельний",
+      "example": "I'm not very sociable at parties; I prefer small groups.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "thoughtful",
+      "back": "уважний до інших",
+      "example": "It was thoughtful of you to remember my birthday.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "charming",
+      "back": "чарівний",
+      "example": "He can be charming when he wants to get his way.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "straightforward",
+      "back": "прямолінійний, відкритий",
+      "example": "I like her straightforward manner — she says what she thinks.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "insecure",
+      "back": "невпевнений у собі",
+      "example": "He hides his insecurity behind jokes.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "witty",
+      "back": "дотепний",
+      "example": "Her witty comments kept everyone laughing.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module01",
+        "vocab"
+      ]
+    },
+    {
+      "front": "make a good impression",
+      "back": "справити гарне враження",
+      "example": "He made a good impression at the interview.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module01",
+        "collocation"
+      ]
+    },
+    {
+      "front": "strike up a conversation",
+      "back": "зав'язати розмову",
+      "example": "I struck up a conversation with the person next to me.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module01",
+        "collocation"
+      ]
+    },
+    {
+      "front": "break the ice",
+      "back": "розтопити лід, почати розмову",
+      "example": "He told a joke to break the ice.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module01",
+        "collocation"
+      ]
+    },
+    {
+      "front": "make eye contact",
+      "back": "дивитися в очі",
+      "example": "Good speakers make eye contact with the audience.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module01",
+        "collocation"
+      ]
+    },
+    {
+      "front": "keep in touch",
+      "back": "підтримувати зв'язок",
+      "example": "We kept in touch for years after university.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module01",
+        "collocation"
+      ]
+    },
+    {
+      "front": "come across as",
+      "back": "справляти враження",
+      "example": "He comes across as arrogant, but he's actually shy.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module01",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "open up",
+      "back": "відкриватися",
+      "example": "She gradually opened up about her family.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module01",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "fit in",
+      "back": "вписуватися",
+      "example": "It took me a while to fit in at the new school.",
+      "module": 1,
+      "moduleTitle": "Identity & First Impressions",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module01",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "career",
+      "back": "кар'єра",
+      "example": "She has built a successful career in publishing.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "promotion",
+      "back": "підвищення",
+      "example": "He got a promotion after two years.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "deadline",
+      "back": "дедлайн, крайній термін",
+      "example": "We have to meet the deadline by Friday.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "workload",
+      "back": "робоче навантаження",
+      "example": "My workload has increased since the merger.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "freelance",
+      "back": "позаштатний, на контракті",
+      "example": "She works as a freelance designer.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "redundant",
+      "back": "скорочений (з роботи)",
+      "example": "Fifty employees were made redundant.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "recruit",
+      "back": "наймати на роботу",
+      "example": "The company is recruiting new graduates.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "apply",
+      "back": "подавати заявку",
+      "example": "I applied for three jobs last week.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "resign",
+      "back": "звільнятися",
+      "example": "He resigned because of the long hours.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "retire",
+      "back": "виходити на пенсію",
+      "example": "My father retired at sixty-two.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "internship",
+      "back": "стажування",
+      "example": "She completed an internship at a law firm.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "salary",
+      "back": "зарплата (посадовий оклад)",
+      "example": "The salary is competitive, but the hours are long.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "colleague",
+      "back": "колега",
+      "example": "I get on well with my colleagues.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "challenging",
+      "back": "складний, але цікавий",
+      "example": "It's a challenging role with a lot of responsibility.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module02",
+        "vocab"
+      ]
+    },
+    {
+      "front": "meet a deadline",
+      "back": "встигнути до дедлайну",
+      "example": "We worked late to meet the deadline.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module02",
+        "collocation"
+      ]
+    },
+    {
+      "front": "apply for a job",
+      "back": "подати заявку на роботу",
+      "example": "She applied for a job at a tech company.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module02",
+        "collocation"
+      ]
+    },
+    {
+      "front": "get promoted",
+      "back": "отримати підвищення",
+      "example": "He got promoted to team leader.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module02",
+        "collocation"
+      ]
+    },
+    {
+      "front": "work under pressure",
+      "back": "працювати під тиском",
+      "example": "Journalists have to work under pressure.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module02",
+        "collocation"
+      ]
+    },
+    {
+      "front": "turn down an offer",
+      "back": "відхилити пропозицію",
+      "example": "She turned down an offer from a rival company.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module02",
+        "collocation"
+      ]
+    },
+    {
+      "front": "take on",
+      "back": "брати на себе (роботу)",
+      "example": "Don't take on more work than you can handle.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module02",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "burn out",
+      "back": "вигоріти",
+      "example": "He burned out after months of overtime.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module02",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "get ahead",
+      "back": "просуватися, досягати успіху",
+      "example": "To get ahead, you need more than talent.",
+      "module": 2,
+      "moduleTitle": "Work & Career",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module02",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "afford",
+      "back": "дозволити собі (фінансово)",
+      "example": "We can't afford a new car this year.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "budget",
+      "back": "бюджет",
+      "example": "She keeps a monthly budget on her phone.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "debt",
+      "back": "борг",
+      "example": "He is still paying off his student debt.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "savings",
+      "back": "заощадження",
+      "example": "They used their savings for the deposit.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "investment",
+      "back": "інвестиція",
+      "example": "The flat turned out to be a good investment.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "bargain",
+      "back": "вигідна покупка",
+      "example": "The coat was a real bargain — half price.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "receipt",
+      "back": "чек",
+      "example": "Keep the receipt in case you need a refund.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "refund",
+      "back": "повернення грошей",
+      "example": "I asked for a refund because the shoes were damaged.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "warranty",
+      "back": "гарантія",
+      "example": "The laptop is still under warranty.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "income",
+      "back": "дохід",
+      "example": "Her income doubled after the promotion.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "expenses",
+      "back": "витрати",
+      "example": "Travel expenses are paid by the company.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "mortgage",
+      "back": "іпотека",
+      "example": "They took out a mortgage to buy the house.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "currency",
+      "back": "валюта",
+      "example": "You'll need local currency for the market.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "wealth",
+      "back": "багатство",
+      "example": "The country's wealth is unevenly distributed.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module03",
+        "vocab"
+      ]
+    },
+    {
+      "front": "make a profit",
+      "back": "отримати прибуток",
+      "example": "The business made a profit in its first year.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module03",
+        "collocation"
+      ]
+    },
+    {
+      "front": "take out a loan",
+      "back": "взяти кредит",
+      "example": "They took out a loan to renovate the flat.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module03",
+        "collocation"
+      ]
+    },
+    {
+      "front": "live within your means",
+      "back": "жити за коштами",
+      "example": "My grandmother always lived within her means.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module03",
+        "collocation"
+      ]
+    },
+    {
+      "front": "splash out on",
+      "back": "витратитися на щось",
+      "example": "We splashed out on a nice dinner.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module03",
+        "collocation"
+      ]
+    },
+    {
+      "front": "cut back on",
+      "back": "скоротити витрати на",
+      "example": "I'm trying to cut back on takeaways.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module03",
+        "collocation"
+      ]
+    },
+    {
+      "front": "pay off",
+      "back": "виплатити (борг)",
+      "example": "It took him five years to pay off the loan.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module03",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "save up",
+      "back": "накопичувати",
+      "example": "We're saving up for a trip to Japan.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module03",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "fork out",
+      "back": "викласти чималу суму",
+      "example": "I had to fork out for a new phone.",
+      "module": 3,
+      "moduleTitle": "Money & Consumerism",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module03",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "symptom",
+      "back": "симптом",
+      "example": "A sore throat is a common symptom of a cold.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "remedy",
+      "back": "засіб, ліки",
+      "example": "Honey and lemon is a simple remedy for a cough.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "exhausted",
+      "back": "виснажений",
+      "example": "I felt exhausted after working all weekend.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "sedentary",
+      "back": "малорухливий",
+      "example": "A sedentary lifestyle increases the risk of heart disease.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "nutritious",
+      "back": "поживний",
+      "example": "Beans and vegetables make a nutritious meal.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "addiction",
+      "back": "залежність",
+      "example": "Sugar addiction is surprisingly common.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "recovery",
+      "back": "одужання, відновлення",
+      "example": "She made a full recovery after the operation.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "anxiety",
+      "back": "тривожність",
+      "example": "Regular exercise can reduce anxiety.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "immune system",
+      "back": "імунна система",
+      "example": "Sleep strengthens your immune system.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "workout",
+      "back": "тренування",
+      "example": "I do a twenty-minute workout every morning.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "balanced diet",
+      "back": "збалансований раціон",
+      "example": "A balanced diet includes fruit and vegetables.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "stress",
+      "back": "стрес",
+      "example": "She finds meditation helpful for stress.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "insomnia",
+      "back": "безсоння",
+      "example": "He has suffered from insomnia since the move.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "wellbeing",
+      "back": "добробут, самопочуття",
+      "example": "The company invests in employee wellbeing.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module04",
+        "vocab"
+      ]
+    },
+    {
+      "front": "take up exercise",
+      "back": "почати займатися спортом",
+      "example": "I took up exercise after a health scare.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module04",
+        "collocation"
+      ]
+    },
+    {
+      "front": "cut down on sugar",
+      "back": "скоротити споживання цукру",
+      "example": "She cut down on sugar and felt more energetic.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module04",
+        "collocation"
+      ]
+    },
+    {
+      "front": "boost your immune system",
+      "back": "зміцнити імунітет",
+      "example": "Fresh fruit and sleep boost your immune system.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module04",
+        "collocation"
+      ]
+    },
+    {
+      "front": "suffer from stress",
+      "back": "страждати від стресу",
+      "example": "Many office workers suffer from stress.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module04",
+        "collocation"
+      ]
+    },
+    {
+      "front": "make a full recovery",
+      "back": "повністю одужати",
+      "example": "He made a full recovery within a month.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module04",
+        "collocation"
+      ]
+    },
+    {
+      "front": "give up",
+      "back": "кинути (звичку)",
+      "example": "She gave up smoking last year.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module04",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "work out",
+      "back": "тренуватися",
+      "example": "He works out three times a week.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module04",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "cut out",
+      "back": "виключити з раціону",
+      "example": "I've cut out processed food.",
+      "module": 4,
+      "moduleTitle": "Health & Lifestyle",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module04",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "destination",
+      "back": "пункт призначення",
+      "example": "Kyoto is a popular destination in spring.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "itinerary",
+      "back": "маршрут, план поїздки",
+      "example": "Our itinerary includes three cities in ten days.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "accommodation",
+      "back": "житло, проживання",
+      "example": "The accommodation was basic but clean.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "breathtaking",
+      "back": "захопливий, приголомшливий",
+      "example": "The view from the mountain was breathtaking.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "overcrowded",
+      "back": "переповнений",
+      "example": "The old town gets overcrowded in summer.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "remote",
+      "back": "віддалений",
+      "example": "We stayed in a remote village with no Wi-Fi.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "souvenir",
+      "back": "сувенір",
+      "example": "I bought a small souvenir at the market.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "culture shock",
+      "back": "культурний шок",
+      "example": "She experienced culture shock when she moved abroad.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "custom",
+      "back": "звичай",
+      "example": "It is a local custom to remove your shoes indoors.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "hospitality",
+      "back": "гостинність",
+      "example": "The hospitality of the local people surprised us.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "landmark",
+      "back": "визначна пам'ятка",
+      "example": "The cathedral is the city's most famous landmark.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "journey",
+      "back": "подорож, поїздка",
+      "example": "The journey took eight hours by train.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "wander",
+      "back": "бродити",
+      "example": "We spent the afternoon wandering through the old streets.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "authentic",
+      "back": "автентичний, справжній",
+      "example": "The restaurant serves authentic local food.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module05",
+        "vocab"
+      ]
+    },
+    {
+      "front": "book a flight",
+      "back": "забронювати рейс",
+      "example": "We booked a flight two months in advance.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module05",
+        "collocation"
+      ]
+    },
+    {
+      "front": "miss a connection",
+      "back": "запізнитися на пересадку",
+      "example": "We missed our connection in Istanbul.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module05",
+        "collocation"
+      ]
+    },
+    {
+      "front": "get lost",
+      "back": "заблукати",
+      "example": "We got lost on the way to the hotel.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module05",
+        "collocation"
+      ]
+    },
+    {
+      "front": "soak up the atmosphere",
+      "back": "відчути атмосферу",
+      "example": "We sat in a café and soaked up the atmosphere.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module05",
+        "collocation"
+      ]
+    },
+    {
+      "front": "off the beaten track",
+      "back": "подалі від туристичних шляхів",
+      "example": "The village is off the beaten track.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module05",
+        "collocation"
+      ]
+    },
+    {
+      "front": "set off",
+      "back": "вирушати",
+      "example": "We set off early to avoid the traffic.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module05",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "check in",
+      "back": "реєструватися (в готелі, на рейс)",
+      "example": "We checked in online the night before.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module05",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "see off",
+      "back": "проводжати",
+      "example": "We went to the station to see her off.",
+      "module": 5,
+      "moduleTitle": "Travel & Culture",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module05",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "device",
+      "back": "пристрій",
+      "example": "The app works on any device with a browser.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "innovation",
+      "back": "інновація",
+      "example": "The company is known for its innovation in battery design.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "breakthrough",
+      "back": "прорив",
+      "example": "The vaccine was a major scientific breakthrough.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "algorithm",
+      "back": "алгоритм",
+      "example": "The algorithm decides which videos you see next.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "privacy",
+      "back": "конфіденційність",
+      "example": "Users are increasingly worried about their privacy.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "data",
+      "back": "дані",
+      "example": "The company collects data on our shopping habits.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "update",
+      "back": "оновлення",
+      "example": "The latest update fixed several security problems.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "glitch",
+      "back": "збій, дрібна помилка",
+      "example": "A glitch in the system deleted some bookings.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "obsolete",
+      "back": "застарілий",
+      "example": "That phone became obsolete within two years.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "efficient",
+      "back": "ефективний",
+      "example": "The new engine is more efficient than the old one.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "reliable",
+      "back": "надійний",
+      "example": "We need a reliable connection for the video call.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "access",
+      "back": "доступ",
+      "example": "The library gives students free access to online journals.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "feature",
+      "back": "функція, можливість",
+      "example": "The most useful feature is the offline mode.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "automate",
+      "back": "автоматизувати",
+      "example": "The software automates routine paperwork.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module06",
+        "vocab"
+      ]
+    },
+    {
+      "front": "user-friendly",
+      "back": "зручний для користувача",
+      "example": "The new interface is much more user-friendly.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module06",
+        "collocation"
+      ]
+    },
+    {
+      "front": "cutting-edge technology",
+      "back": "передова технологія",
+      "example": "The lab uses cutting-edge technology to study the brain.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module06",
+        "collocation"
+      ]
+    },
+    {
+      "front": "go viral",
+      "back": "стати вірусним",
+      "example": "The video went viral within a day.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module06",
+        "collocation"
+      ]
+    },
+    {
+      "front": "back up data",
+      "back": "робити резервну копію даних",
+      "example": "Back up your data before you install the update.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module06",
+        "collocation"
+      ]
+    },
+    {
+      "front": "log in to an account",
+      "back": "увійти в обліковий запис",
+      "example": "I can't log in to my account after the update.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module06",
+        "collocation"
+      ]
+    },
+    {
+      "front": "turn on / off",
+      "back": "вмикати / вимикати",
+      "example": "Turn off your phone during the exam.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module06",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "set up",
+      "back": "налаштувати",
+      "example": "It took me an hour to set up the printer.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module06",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "break down",
+      "back": "зламатися",
+      "example": "The system broke down during the sale.",
+      "module": 6,
+      "moduleTitle": "Technology & Innovation",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module06",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "emissions",
+      "back": "викиди",
+      "example": "The city aims to cut emissions by 40%.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "sustainable",
+      "back": "сталий, екологічно збалансований",
+      "example": "We need more sustainable ways of producing energy.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "renewable",
+      "back": "відновлюваний",
+      "example": "Wind and solar are renewable sources of energy.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "biodiversity",
+      "back": "біорізноманіття",
+      "example": "The forest is home to remarkable biodiversity.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "deforestation",
+      "back": "вирубування лісів",
+      "example": "Deforestation threatens thousands of species.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "drought",
+      "back": "посуха",
+      "example": "The region suffered a severe drought last summer.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "flooding",
+      "back": "повінь, затоплення",
+      "example": "Flooding destroyed hundreds of homes.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "waste",
+      "back": "відходи; марнувати",
+      "example": "Food waste is a growing problem in rich countries.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "recycle",
+      "back": "переробляти",
+      "example": "Only a fraction of plastic is actually recycled.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "carbon footprint",
+      "back": "вуглецевий слід",
+      "example": "Flying less is an easy way to reduce your carbon footprint.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "ecosystem",
+      "back": "екосистема",
+      "example": "Coral reefs are among the most fragile ecosystems.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "conservation",
+      "back": "охорона природи",
+      "example": "The project focuses on the conservation of wetlands.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "contaminate",
+      "back": "забруднювати",
+      "example": "Industrial waste has contaminated the river.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "extinct",
+      "back": "вимерлий",
+      "example": "The species has been extinct for over a century.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module07",
+        "vocab"
+      ]
+    },
+    {
+      "front": "tackle climate change",
+      "back": "боротися зі зміною клімату",
+      "example": "Governments must tackle climate change together.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module07",
+        "collocation"
+      ]
+    },
+    {
+      "front": "raise awareness",
+      "back": "підвищувати обізнаність",
+      "example": "The campaign aims to raise awareness of plastic pollution.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module07",
+        "collocation"
+      ]
+    },
+    {
+      "front": "natural resources",
+      "back": "природні ресурси",
+      "example": "The country is rich in natural resources.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module07",
+        "collocation"
+      ]
+    },
+    {
+      "front": "take action",
+      "back": "вживати заходів",
+      "example": "It is time to take action, not just talk.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module07",
+        "collocation"
+      ]
+    },
+    {
+      "front": "irreversible damage",
+      "back": "незворотна шкода",
+      "example": "Some forms of environmental damage are irreversible.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module07",
+        "collocation"
+      ]
+    },
+    {
+      "front": "use up",
+      "back": "вичерпати",
+      "example": "We are using up the planet's resources faster than they can recover.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module07",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "cut down on",
+      "back": "скорочувати",
+      "example": "Try to cut down on single-use plastic.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module07",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "throw away",
+      "back": "викидати",
+      "example": "Don't throw away batteries with normal rubbish.",
+      "module": 7,
+      "moduleTitle": "Environment & Future",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module07",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "bond",
+      "back": "зв'язок, прив'язаність",
+      "example": "The twins share a very close bond.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "commitment",
+      "back": "відданість; зобов'язання",
+      "example": "A long friendship requires commitment from both sides.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "trust",
+      "back": "довіра",
+      "example": "It took years to rebuild the trust between them.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "jealousy",
+      "back": "ревнощі, заздрість",
+      "example": "Jealousy can destroy a relationship if it is not discussed.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "supportive",
+      "back": "підтримуючий",
+      "example": "My sister was incredibly supportive during the divorce.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "argument",
+      "back": "сварка, суперечка",
+      "example": "They had a serious argument about money.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "misunderstanding",
+      "back": "непорозуміння",
+      "example": "It was just a misunderstanding — nobody was rude.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "apology",
+      "back": "вибачення",
+      "example": "She accepted his apology and they moved on.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "forgive",
+      "back": "прощати",
+      "example": "It is not always easy to forgive someone who hurt you.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "loyal",
+      "back": "відданий",
+      "example": "He has been loyal to his friends for decades.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "acquaintance",
+      "back": "знайомий",
+      "example": "She is an acquaintance from work, not a close friend.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "sibling",
+      "back": "брат або сестра",
+      "example": "Sibling relationships often change in adulthood.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "extended family",
+      "back": "розширена родина",
+      "example": "Her extended family gathers every summer.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "in-laws",
+      "back": "родичі з боку партнера",
+      "example": "We spend every Christmas with my in-laws.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module08",
+        "vocab"
+      ]
+    },
+    {
+      "front": "get on well with",
+      "back": "добре ладнати з",
+      "example": "I get on well with my colleagues.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module08",
+        "collocation"
+      ]
+    },
+    {
+      "front": "fall out with",
+      "back": "посваритися з",
+      "example": "She fell out with her best friend over a small thing.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module08",
+        "collocation"
+      ]
+    },
+    {
+      "front": "make up",
+      "back": "помиритися",
+      "example": "They argued but made up the same evening.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module08",
+        "collocation"
+      ]
+    },
+    {
+      "front": "drift apart",
+      "back": "віддалитися",
+      "example": "After university, we slowly drifted apart.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module08",
+        "collocation"
+      ]
+    },
+    {
+      "front": "have a lot in common",
+      "back": "мати багато спільного",
+      "example": "We have a lot in common, which makes talking easy.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module08",
+        "collocation"
+      ]
+    },
+    {
+      "front": "put up with",
+      "back": "миритися з",
+      "example": "I won't put up with that kind of behaviour.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module08",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "look up to",
+      "back": "брати приклад з",
+      "example": "Younger students look up to her.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module08",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "grow apart",
+      "back": "віддалитися з часом",
+      "example": "They grew apart after moving to different cities.",
+      "module": 8,
+      "moduleTitle": "Relationships",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module08",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "curriculum",
+      "back": "навчальна програма",
+      "example": "The school has added coding to the curriculum.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "lecture",
+      "back": "лекція",
+      "example": "The lecture on genetics was surprisingly engaging.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "seminar",
+      "back": "семінар",
+      "example": "We discuss the readings in a small seminar.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "tutor",
+      "back": "викладач; репетитор",
+      "example": "My tutor gave me useful feedback on the draft.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "assignment",
+      "back": "завдання, робота",
+      "example": "The assignment is due on Friday.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "feedback",
+      "back": "зворотний зв'язок",
+      "example": "Good feedback tells you what to improve, not just what is wrong.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "qualification",
+      "back": "кваліфікація",
+      "example": "The job requires a formal qualification in accounting.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "vocational",
+      "back": "професійно-технічний",
+      "example": "Vocational training can lead to well-paid jobs.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "literacy",
+      "back": "грамотність",
+      "example": "The programme aims to improve adult literacy.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "critical thinking",
+      "back": "критичне мислення",
+      "example": "University should teach critical thinking, not just facts.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "revise",
+      "back": "повторювати (матеріал)",
+      "example": "I need to revise for the exam this weekend.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "enrol",
+      "back": "записуватися на курс",
+      "example": "She enrolled on a part-time law degree.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "graduate",
+      "back": "випускник; закінчувати навчальний заклад",
+      "example": "He graduated from university last June.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "lifelong learning",
+      "back": "навчання протягом життя",
+      "example": "Lifelong learning is essential in a changing job market.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module09",
+        "vocab"
+      ]
+    },
+    {
+      "front": "take an exam",
+      "back": "складати іспит",
+      "example": "She is taking an exam in June.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module09",
+        "collocation"
+      ]
+    },
+    {
+      "front": "pass with flying colours",
+      "back": "скласти блискуче",
+      "example": "He passed the exam with flying colours.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module09",
+        "collocation"
+      ]
+    },
+    {
+      "front": "drop out of university",
+      "back": "кинути університет",
+      "example": "She dropped out of university after one term.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module09",
+        "collocation"
+      ]
+    },
+    {
+      "front": "hand in an assignment",
+      "back": "здати роботу",
+      "example": "I handed in the assignment a day early.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module09",
+        "collocation"
+      ]
+    },
+    {
+      "front": "keep up with the course",
+      "back": "встигати за курсом",
+      "example": "Working full-time makes it hard to keep up with the course.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module09",
+        "collocation"
+      ]
+    },
+    {
+      "front": "catch up on",
+      "back": "надолужити",
+      "example": "I spent the weekend catching up on reading.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module09",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "fall behind",
+      "back": "відставати",
+      "example": "Missing two weeks of classes made him fall behind.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module09",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "get through",
+      "back": "впоратися, пройти через",
+      "example": "She got through the exam with a little luck.",
+      "module": 9,
+      "moduleTitle": "Education & Learning",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module09",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "neighbourhood",
+      "back": "район",
+      "example": "It's a quiet neighbourhood with good schools.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "commute",
+      "back": "поїздка на роботу; їздити на роботу",
+      "example": "My commute takes forty minutes each way.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "congestion",
+      "back": "затори",
+      "example": "Congestion is worst during rush hour.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "pedestrian",
+      "back": "пішохід",
+      "example": "The council plans to make the centre pedestrian-friendly.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "infrastructure",
+      "back": "інфраструктура",
+      "example": "The city needs to invest in transport infrastructure.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "amenity",
+      "back": "зручність; об'єкт інфраструктури",
+      "example": "Local amenities include a library and a health centre.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "urban sprawl",
+      "back": "розростання міст",
+      "example": "Urban sprawl has swallowed the surrounding farmland.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "green space",
+      "back": "зелена зона",
+      "example": "Access to green space improves mental health.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "rent",
+      "back": "орендна плата; орендувати",
+      "example": "Rents in the centre have doubled in five years.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "landlord",
+      "back": "орендодавець",
+      "example": "Our landlord refuses to fix the heating.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "tenant",
+      "back": "орендар",
+      "example": "Tenants have the right to a safe home.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "vibrant",
+      "back": "жвавий, яскравий",
+      "example": "The area has a vibrant music scene.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "deprived",
+      "back": "депривований, бідний",
+      "example": "The charity works in deprived neighbourhoods.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "regenerate",
+      "back": "відновлювати, ревіталізувати",
+      "example": "The old docks were regenerated in the 1990s.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module10",
+        "vocab"
+      ]
+    },
+    {
+      "front": "rush hour",
+      "back": "година пік",
+      "example": "Avoid the metro during rush hour.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module10",
+        "collocation"
+      ]
+    },
+    {
+      "front": "public transport",
+      "back": "громадський транспорт",
+      "example": "Good public transport reduces congestion.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module10",
+        "collocation"
+      ]
+    },
+    {
+      "front": "cost of living",
+      "back": "вартість життя",
+      "example": "The cost of living has risen sharply.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module10",
+        "collocation"
+      ]
+    },
+    {
+      "front": "move house",
+      "back": "переїхати",
+      "example": "We moved house three times in two years.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module10",
+        "collocation"
+      ]
+    },
+    {
+      "front": "within walking distance",
+      "back": "у пішій доступності",
+      "example": "Everything you need is within walking distance.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module10",
+        "collocation"
+      ]
+    },
+    {
+      "front": "move in",
+      "back": "в'їхати, вселитися",
+      "example": "We moved in last weekend.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module10",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "settle down",
+      "back": "оселитися",
+      "example": "They settled down in a small town near the coast.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module10",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "knock down",
+      "back": "знести (будівлю)",
+      "example": "The old factory was knocked down to make room for flats.",
+      "module": 10,
+      "moduleTitle": "City Life",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module10",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "masterpiece",
+      "back": "шедевр",
+      "example": "Many critics consider the novel a masterpiece.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "exhibition",
+      "back": "виставка",
+      "example": "The exhibition runs until the end of March.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "plot",
+      "back": "сюжет",
+      "example": "The plot is predictable, but the acting is superb.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "soundtrack",
+      "back": "саундтрек",
+      "example": "The soundtrack is better than the film itself.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "performance",
+      "back": "виступ, гра",
+      "example": "Her performance won several awards.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "audience",
+      "back": "аудиторія, глядачі",
+      "example": "The audience applauded for ten minutes.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "review",
+      "back": "рецензія",
+      "example": "The film received mixed reviews.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "genre",
+      "back": "жанр",
+      "example": "Science fiction is my favourite genre.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "adaptation",
+      "back": "адаптація, екранізація",
+      "example": "The adaptation is faithful to the book.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "sequel",
+      "back": "продовження",
+      "example": "The sequel was disappointing compared to the original.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "protagonist",
+      "back": "головний герой",
+      "example": "The protagonist is neither heroic nor likable.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "cliché",
+      "back": "кліше",
+      "example": "The ending is a cliché we have seen a hundred times.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "moving",
+      "back": "зворушливий",
+      "example": "It is a quiet but deeply moving film.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "overrated",
+      "back": "переоцінений",
+      "example": "I think the book is overrated.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Vocabulary",
+      "tags": [
+        "B2",
+        "Module11",
+        "vocab"
+      ]
+    },
+    {
+      "front": "box office",
+      "back": "касові збори",
+      "example": "The film broke box office records.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module11",
+        "collocation"
+      ]
+    },
+    {
+      "front": "rave reviews",
+      "back": "захоплені рецензії",
+      "example": "The play opened to rave reviews.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module11",
+        "collocation"
+      ]
+    },
+    {
+      "front": "catch someone's attention",
+      "back": "привернути чиюсь увагу",
+      "example": "The trailer caught my attention immediately.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module11",
+        "collocation"
+      ]
+    },
+    {
+      "front": "suspend disbelief",
+      "back": "повірити в умовність",
+      "example": "Good acting helps us suspend disbelief.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module11",
+        "collocation"
+      ]
+    },
+    {
+      "front": "a waste of time",
+      "back": "марна трата часу",
+      "example": "In my opinion, the sequel is a waste of time.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Collocation",
+      "tags": [
+        "B2",
+        "Module11",
+        "collocation"
+      ]
+    },
+    {
+      "front": "come out",
+      "back": "вийти (про фільм, книгу)",
+      "example": "Her new album comes out in June.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module11",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "put on",
+      "back": "ставити (виставу)",
+      "example": "The theatre is putting on a new production of Hamlet.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module11",
+        "phrasal"
+      ]
+    },
+    {
+      "front": "be into",
+      "back": "захоплюватися",
+      "example": "I'm really into independent cinema at the moment.",
+      "module": 11,
+      "moduleTitle": "Arts & Media",
+      "type": "Phrasal verb",
+      "tags": [
+        "B2",
+        "Module11",
+        "phrasal"
+      ]
+    }
+  ]
+}

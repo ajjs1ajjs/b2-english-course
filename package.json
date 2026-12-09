@@ -1,0 +1,18 @@
+{
+  "name": "b2_eng",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "audit": "node tools/audit-content.mjs",
+    "check": "node tools/screenshot.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "puppeteer-core": "^26.0.0"
+  }
+}

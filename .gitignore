@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local runtime data (progress, notes, logs, browser profile)
+data/
+portable/data/
+*.log
+
+# Build artifacts
+build/
+portable/*.exe
+node_modules/
+
+# Temporary verification files
+tmp/
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,272 @@
+{
+  "course": {
+    "title": "English for Upper-Intermediate",
+    "titleUa": "Англійська до рівня B2 за 12 тижнів",
+    "level": "B2",
+    "weeks": 12,
+    "hoursPerWeek": "3–4",
+    "version": "1.0"
+  },
+  "modules": [
+    {
+      "id": 1,
+      "title": "Identity & First Impressions",
+      "titleUa": "Особистість і перше враження",
+      "grammar": "Present Perfect vs Past Simple",
+      "intro": "У першому модулі ви навчитеся описувати характер і поведінку людей, розповідати про життєвий досвід і минулі звички та говорити про перші враження так, щоб вас розуміли точно.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 2,
+      "title": "Work & Career",
+      "titleUa": "Робота та кар'єра",
+      "grammar": "Future forms",
+      "intro": "Другий модуль присвячений роботі: ви навчитеся говорити про плани, домовленості та дедлайни, писати формальні листи й упевнено обговорювати кар'єрні рішення.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 3,
+      "title": "Money & Consumerism",
+      "titleUa": "Гроші та споживання",
+      "grammar": "Conditionals 0, 1 and 2",
+      "intro": "Третій модуль — про гроші, покупки та фінансові рішення. Ви навчитеся говорити про умови й наслідки, скаржитися та радити, а також писати огляд товару.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 4,
+      "title": "Health & Lifestyle",
+      "titleUa": "Здоров'я та спосіб життя",
+      "grammar": "Modals of obligation + gerund/infinitive",
+      "intro": "Четвертий модуль — про здоров'я, звички та баланс. Ви навчитеся говорити про обов'язки й поради, розрізняти gerund та infinitive і писати статтю з практичними рекомендаціями.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 5,
+      "title": "Travel & Culture",
+      "titleUa": "Подорожі та культура",
+      "grammar": "Narrative tenses",
+      "intro": "П'ятий модуль — про подорожі, враження та культурні відмінності. Ви навчитеся розповідати історії в минулому часі, описувати місця й писати захопливий тревел-пост.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 6,
+      "title": "Technology & Innovation",
+      "titleUa": "Технології та інновації",
+      "grammar": "The passive voice",
+      "intro": "Шостий модуль — про технології, які змінюють щоденне життя. Ви освоїте пасивний стан, навчитеся описувати процеси й винаходи, писати есе-думку та обговорювати вплив штучного інтелекту.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 7,
+      "title": "Environment & Future",
+      "titleUa": "Довкілля та майбутнє",
+      "grammar": "Future perfect, future continuous and linkers",
+      "intro": "Сьомий модуль — про клімат, ресурси та відповідальність. Ви навчитеся говорити про довгострокові наслідки, будувати аргументацію з контрастами й писати есе про майбутнє планети.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 8,
+      "title": "Relationships",
+      "titleUa": "Стосунки",
+      "grammar": "Conditionals 2, 3 and mixed + wish",
+      "intro": "Восьмий модуль — про людей поруч: друзів, родину, партнерів і колег. Ви навчитеся говорити про минулі рішення й жалкувати про них, давати поради та писати дружній лист із підтримкою.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 9,
+      "title": "Education & Learning",
+      "titleUa": "Освіта та навчання",
+      "grammar": "Reported speech",
+      "intro": "Дев'ятий модуль — про навчання протягом життя. Ви освоїте непряму мову, навчитеся переказувати розмови й писати есе про те, чи потрібен університет для успіху.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 10,
+      "title": "City Life",
+      "titleUa": "Міське життя",
+      "grammar": "Relative clauses and articles",
+      "intro": "Десятий модуль — про міста, райони та якість життя. Ви навчитеся описувати місця за допомогою підрядних означальних речень, правильно вживати артиклі й писати формального листа до місцевої ради.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    },
+    {
+      "id": 11,
+      "title": "Arts & Media",
+      "titleUa": "Мистецтво та медіа",
+      "grammar": "Modals of deduction",
+      "intro": "Одинадцятий модуль — про кіно, книги, музику та медіа. Ви навчитеся робити припущення, оцінювати твори й писати рецензію, яка звучить переконливо.",
+      "vocabTotal": 22,
+      "vocab": {
+        "vocab": 14,
+        "coll": 5,
+        "phrasal": 3
+      },
+      "counts": {
+        "grammar": 19,
+        "reading": 5,
+        "listening": 4,
+        "use": 15,
+        "writing": 1,
+        "speaking": 1,
+        "test": 8
+      },
+      "total": 53
+    }
+  ],
+  "diagnostic": {
+    "questions": 15
+  },
+  "final": {
+    "questions": 20
+  },
+  "vocabTotal": 242
+}
