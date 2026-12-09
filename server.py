@@ -19,6 +19,7 @@ import sys
 import threading
 import time
 from datetime import date, datetime, timedelta
+from html import escape as html_escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -64,9 +65,49 @@ DEFAULT_SETTINGS = {
 
 ALLOWED_VIEWS = {"dashboard", "course", "review", "pdf", "anki", "notes", "settings"}
 
+MISSING_PAGE = """<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 English Course</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         font-family: "Segoe UI", system-ui, sans-serif; background: #f3f1ec; color: #17211e; }
+  main { max-width: 460px; padding: 40px 32px; text-align: center; }
+  .mark { width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 19px; display: grid;
+          place-items: center; font: 700 23px Georgia, serif; color: #06201b;
+          background: linear-gradient(140deg, #7ef2e2, #2dd4bf 55%, #14b8a6); }
+  h1 { font: 400 26px Georgia, serif; margin: 0 0 12px; }
+  p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #68756f; }
+  a { display: inline-block; margin-top: 8px; padding: 10px 18px; border-radius: 11px;
+      background: #0f766e; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0c1311; color: #edf5f1; }
+    p { color: #93a49d; }
+    a { background: #2dd4bf; color: #06201b; }
+  }
+</style></head>
+<body><main>
+  <div class="mark">B2</div>
+  <h1>Файли застосунку не знайдено</h1>
+  <p>Схоже, оновлення або розпакування exe завершилося неповно. Завантажте останню версію застосунку ще раз і запустіть її.</p>
+  <a href="https://github.com/ajjs1ajjs/b2-english-course/releases/latest">Відкрити останній реліз</a>
+</main></body></html>"""
+
 
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def log_error(message: str) -> None:
+    """Write diagnostics when a console exists (windowed exe has none)."""
+    stream = sys.stderr
+    if stream is None:
+        return
+    try:
+        stream.write(message + "\n")
+        stream.flush()
+    except Exception:
+        pass
 
 
 def connect() -> sqlite3.Connection:
@@ -252,7 +293,7 @@ class Handler(BaseHTTPRequestHandler):
     # quiet by default; set B2_DEBUG=1 for request logs
     def log_message(self, fmt: str, *args) -> None:
         if os.environ.get("B2_DEBUG"):
-            sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+            log_error("%s - %s" % (self.address_string(), fmt % args))
 
     def request_allowed(self) -> bool:
         """Only accept requests addressed to this local app.
@@ -380,6 +421,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.serve_file(target)
 
+    def not_found(self, path: str) -> None:
+        """API paths keep JSON errors; stale page links land back in the app."""
+        if path.startswith("/api/"):
+            log_error(f"404 {path}")
+            self.send_error_json(404, f"not found: {path}")
+        elif (APP_DIR / "hub.html").is_file():
+            self.send_response(302)
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        else:
+            self.serve_bytes(MISSING_PAGE.encode("utf-8"), "text/html; charset=utf-8", status=500)
+
     def course_page(self) -> bytes:
         path = DIST_DIR / "b2-course.html"
         try:
@@ -420,7 +474,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.serve_bytes(body, "application/json; charset=utf-8",
                                  download=f"b2-backup-{date.today().isoformat()}.json")
             elif path in {"/", "/index.html"}:
-                self.serve_static(APP_DIR, "hub.html")
+                if (APP_DIR / "hub.html").is_file():
+                    self.serve_static(APP_DIR, "hub.html")
+                else:
+                    self.serve_bytes(MISSING_PAGE.encode("utf-8"), "text/html; charset=utf-8", status=500)
             elif path == "/course":
                 body = self.course_page()
                 self.serve_bytes(body, "text/html; charset=utf-8")
@@ -441,11 +498,11 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/dist/"):
                 self.serve_static(DIST_DIR, path[len("/dist/"):])
             else:
-                self.send_error_json(404, "not found")
+                self.not_found(path)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception as exc:  # keep the app alive on unexpected errors
-            sys.stderr.write(f"GET {path} failed: {exc}\n")
+            log_error(f"GET {path} failed: {exc}")
             self.send_error_json(500, "internal error")
 
     # ---------------- POST ----------------
@@ -498,7 +555,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception as exc:
-            sys.stderr.write(f"POST {path} failed: {exc}\n")
+            log_error(f"POST {path} failed: {exc}")
             self.send_error_json(500, "internal error")
 
     def do_DELETE(self) -> None:
@@ -517,7 +574,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception as exc:
-            sys.stderr.write(f"DELETE {path} failed: {exc}\n")
+            log_error(f"DELETE {path} failed: {exc}")
             self.send_error_json(500, "internal error")
 
     # ---------------- API implementations ----------------
