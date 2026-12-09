@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import puppeteer from "puppeteer-core";
 import { course } from "./content/course.mjs";
+import { translations } from "./content/translations.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content");
@@ -83,7 +84,7 @@ const courseMeta = {
 };
 
 function buildHtml(tocPages = {}) {
-  const data = { course, modules, final, diagnostic, tocPages };
+  const data = { course, modules, final, diagnostic, tocPages, translations };
   const json = JSON.stringify(data).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
   return `<!doctype html>
 <html lang="uk" data-theme="light">

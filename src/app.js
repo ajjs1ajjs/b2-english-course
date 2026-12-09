@@ -8,6 +8,7 @@
   const FINAL = DATA.final;
   const DIAG = DATA.diagnostic;
   const TOC_PAGES = DATA.tocPages || {};
+  const TRANSLATIONS = DATA.translations || {};
   const byId = new Map(MODULES.map((m) => [m.id, m]));
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -1072,6 +1073,9 @@
     const answer = (ANSWERS.get(key) || [""])[0];
     const notes = grammarNotes(answer, wrapper);
     const notesHtml = notes.map((note) => `<br><span class="uk">${esc(note)}</span>`).join("");
+    const original = (wrapper.querySelector(".orig")?.textContent || "").trim();
+    const translation = TRANSLATIONS[original] || "";
+    const translationHtml = translation ? `<br><span class="uk">Переклад: ${esc(translation)}</span>` : "";
     const transform = wrapper.classList.contains("transform");
     const tip = transform
       ? "Ключове слово мусить бути у відповіді. Визначте час і структуру, які воно підказує, і змініть лише потрібну частину."
@@ -1080,13 +1084,16 @@
     if (level === 1) {
       html = `<b>Підказка 1 з 3${automatic ? " (автоматично)" : ""}.</b> Слів у відповіді: ${answer.split(/\s+/).length}.`
         + `<br>Структура: <code>${esc(maskAnswer(answer, 0))}</code>`
+        + translationHtml
         + `<br><span class="uk">${esc(tip)}</span>`;
     } else if (level === 2) {
       html = `<b>Підказка 2 з 3.</b> Почніть так: <code>${esc(maskAnswer(answer, 1))}</code>`
+        + translationHtml
         + notesHtml
         + `<br><span class="uk">Перевірте час, прийменник, порядок слів і форму дієслова.</span>`;
     } else {
       html = `<b>Відповідь:</b> <code>${esc(answer)}</code>`
+        + translationHtml
         + notesHtml
         + `<br><span class="uk">Введіть її самостійно, щоб зафіксувати результат, і розберіть, чому саме така форма.</span>`;
     }
