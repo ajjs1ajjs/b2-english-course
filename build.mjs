@@ -109,6 +109,8 @@ function buildHtml(tocPages = {}) {
       <div class="nav-label">Практика</div>
       <a href="#/vocab" data-nav="vocab"><span class="n">A</span><span>Словник курсу</span></a>
       <a href="#/review" data-nav="review"><span class="n">↻</span><span>Повторення лексики</span></a>
+      <a href="#/easy" data-nav="easy"><span class="n">▶</span><span>Легкий старт</span></a>
+      <a href="#/errors" data-nav="errors"><span class="n">✎</span><span>Робота над помилками</span></a>
       <a href="#/final" data-nav="final"><span class="n">★</span><span>Фінальний тест</span></a>
     </nav>
     <div class="side-foot">
@@ -141,6 +143,26 @@ function buildHtml(tocPages = {}) {
 await fs.mkdir(distDir, { recursive: true });
 await fs.mkdir(ankiDir, { recursive: true });
 await fs.writeFile(path.join(distDir, "course-meta.json"), JSON.stringify(courseMeta, null, 2), "utf8");
+
+/* ---------- search index for the hub (Ctrl+K) ---------- */
+const searchEntries = [];
+const pushSearch = (title, label, text, hash) => {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean) searchEntries.push({ title, label, text: clean.slice(0, 500), hash });
+};
+modules.forEach((m) => {
+  pushSearch(m.title, `Модуль ${m.id} · огляд`, `${m.titleUa} ${m.intro} ${m.grammar.title} ${m.goals.join(" ")}`, `#/m/${m.id}`);
+  m.grammar.sections.forEach((s) => pushSearch(s.h, `Модуль ${m.id} · граматика`, `${s.body.join(" ")} ${(s.ex || []).map((e) => `${e.en} ${e.ua}`).join(" ")}`, `#/m/${m.id}/grammar`));
+  m.grammar.mistakes.forEach((x) => pushSearch("Типова помилка", `Модуль ${m.id} · ${m.grammar.title}`, `${x.wrong} ${x.right} ${x.note}`, `#/m/${m.id}/grammar`));
+  [...m.vocab, ...m.collocations, ...m.phrasal].forEach((v) => pushSearch(v.en, `Модуль ${m.id} · лексика`, `${v.ua} ${v.ex}`, `#/m/${m.id}/vocab`));
+  pushSearch(m.reading.title, `Модуль ${m.id} · читання`, `${m.reading.lead} ${m.reading.paragraphs.join(" ")}`, `#/m/${m.id}/reading`);
+  pushSearch(m.listening.title, `Модуль ${m.id} · аудіювання`, `${m.listening.context || ""} ${m.listening.script.join(" ")}`, `#/m/${m.id}/listening`);
+  pushSearch(m.writing.title, `Модуль ${m.id} · письмо`, `${m.writing.task} ${(m.writing.bullets || []).join(" ")} ${m.writing.useful.join(" ")}`, `#/m/${m.id}/writing`);
+  pushSearch("Говоріння", `Модуль ${m.id} · говоріння`, `${m.speaking.part1.join(" ")} ${m.speaking.part2.prompt} ${m.speaking.part2.points.join(" ")} ${m.speaking.phrases.join(" ")}`, `#/m/${m.id}/speaking`);
+});
+pushSearch(diagnostic.title, "Діагностика", diagnostic.intro || "", "#/diagnostic");
+pushSearch(final.title, "Фінальний тест", final.intro || "", "#/final");
+await fs.writeFile(path.join(distDir, "search-index.json"), JSON.stringify(searchEntries), "utf8");
 const htmlPath = path.join(distDir, "b2-course.html");
 let html = buildHtml();
 await fs.writeFile(htmlPath, html, "utf8");
@@ -266,3 +288,4 @@ console.log(`✓ modules: ${modules.length}`);
 console.log(`✓ html: dist/b2-course.html (${(html.length / 1024).toFixed(0)} KB)`);
 console.log(`✓ pdf:  dist/b2-course.pdf (${pageCount} pages, ${(pdfBytes.length / 1024 / 1024).toFixed(1)} MB)`);
 console.log(`✓ anki: ${rows.length} cards → dist/anki/`);
+console.log(`✓ search index: ${searchEntries.length} entries → dist/search-index.json`);

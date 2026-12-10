@@ -34,6 +34,10 @@
         <span>Повторення слів</span>
         <span class="nav-badge" id="dueBadge">0</span>
       </button>
+      <button class="nav-item" data-view="course" data-hash="#/errors" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Робота над помилками</span>
+      </button>
       <button class="nav-item" data-view="pdf" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
         <span>PDF-зошит</span>
@@ -61,7 +65,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
         <span>Налаштування</span>
       </button>
-      <div class="side-version">v1.0 · працює офлайн</div>
+      <div class="side-version" id="sideVersion">працює офлайн</div>
     </div>
   </aside>
 
@@ -69,6 +73,11 @@
     <header class="topbar">
       <div class="crumb"><span class="crumb-dot"></span><span id="crumbTitle">Панель</span></div>
       <div class="top-actions">
+        <button class="goal-pill" id="searchBtn" type="button" title="Пошук по курсу (Ctrl+K)" style="cursor:pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <b>Пошук</b>
+        </button>
+        <button class="goal-pill" id="focusBtn" type="button" title="Фокус-сесія">⏱ 25:00</button>
         <div class="goal-pill" title="Скільки хвилин цього тижня">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
           <b id="weekGoal">0 / 180 хв</b>
@@ -124,6 +133,13 @@
       <section class="view" id="view-settings"><div id="settingsRoot"></div></section>
     </div>
   </main>
+</div>
+
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-box" role="dialog" aria-label="Пошук по курсу">
+    <input type="search" id="searchInput" placeholder="Шукайте тему, правило чи слово… (Esc — закрити)" autocomplete="off">
+    <div id="searchResults"></div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

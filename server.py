@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 from html import escape as html_escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import paths
 import updater
@@ -34,6 +34,7 @@ DIST_DIR = paths.DIST_DIR
 DATA_DIR = paths.DATA_DIR
 MATERIALS_DIR = DATA_DIR / "materials"
 DB_PATH = DATA_DIR / "b2-app.db"
+BACKUP_DIR = DATA_DIR / "backups"
 HOST = "127.0.0.1"
 PORT = 8765
 APP_VERSION = paths.VERSION
@@ -61,6 +62,12 @@ DEFAULT_SETTINGS = {
     "theme": "light",
     "last_view": "dashboard",
     "last_hash": "#/",
+    "easy_mode": True,
+    "tts_rate": 0.92,
+    "font_scale": "normal",
+    "weekly_days": [1, 3, 5],
+    "new_cards_day": 10,
+    "focus_minutes": 25,
 }
 
 ALLOWED_VIEWS = {"dashboard", "course", "review", "pdf", "anki", "notes", "settings"}
@@ -136,6 +143,33 @@ def prepare_materials() -> None:
         shutil.copytree(anki_src, anki_dst)
 
 
+def snapshot_db(reason: str = "manual") -> str | None:
+    """Copy the SQLite database into data/backups/ (keeps the last 10)."""
+    try:
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        dest = BACKUP_DIR / f"b2-app-{stamp}-{reason}.db"
+        src = connect()
+        try:
+            dst = sqlite3.connect(str(dest))
+            try:
+                src.backup(dst)
+            finally:
+                dst.close()
+        finally:
+            src.close()
+        files = sorted(BACKUP_DIR.glob("b2-app-*.db"))
+        for old in files[:-10]:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+        return str(dest)
+    except Exception as exc:  # snapshot must never break the request
+        log_error(f"snapshot failed: {exc}")
+        return None
+
+
 def init_db() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     prepare_materials()
@@ -171,7 +205,7 @@ def init_db() -> None:
             )
         conn.execute(
             "INSERT OR IGNORE INTO course_state(id, json, updated_at) VALUES (1, ?, ?)",
-            (json.dumps({"progress": {}, "srs": {}, "theme": "light"}, ensure_ascii=False), now_iso()),
+            (json.dumps({"progress": {}, "srs": {}, "theme": "light", "attempts": {}, "drafts": {}}, ensure_ascii=False), now_iso()),
         )
 
 
@@ -188,7 +222,7 @@ def read_settings(conn: sqlite3.Connection) -> dict:
 def read_course_state(conn: sqlite3.Connection) -> dict:
     row = conn.execute("SELECT json, updated_at FROM course_state WHERE id = 1").fetchone()
     if not row:
-        return {"progress": {}, "srs": {}, "theme": "light", "updatedAt": None}
+        return {"progress": {}, "srs": {}, "theme": "light", "attempts": {}, "drafts": {}, "updatedAt": None}
     try:
         data = json.loads(row["json"])
     except (TypeError, json.JSONDecodeError):
@@ -198,6 +232,8 @@ def read_course_state(conn: sqlite3.Connection) -> dict:
     return {
         "progress": data.get("progress") if isinstance(data.get("progress"), dict) else {},
         "srs": data.get("srs") if isinstance(data.get("srs"), dict) else {},
+        "attempts": data.get("attempts") if isinstance(data.get("attempts"), dict) else {},
+        "drafts": data.get("drafts") if isinstance(data.get("drafts"), dict) else {},
         "theme": data.get("theme") if data.get("theme") in {"light", "dark"} else "light",
         "updatedAt": row["updated_at"],
     }
@@ -264,12 +300,69 @@ def merge_srs(old: dict, new: dict) -> dict:
     return merged
 
 
+def merge_attempts(old: dict, new: dict) -> dict:
+    """Per-exercise attempt journal: keep the highest wrong/tries counts."""
+    merged = {k: dict(v) if isinstance(v, dict) else {} for k, v in old.items()}
+    for key, value in new.items():
+        if not isinstance(value, dict):
+            continue
+        current = merged.get(key, {})
+        merged[key] = {
+            "tries": max(int(current.get("tries") or 0), int(value.get("tries") or 0)),
+            "wrong": max(int(current.get("wrong") or 0), int(value.get("wrong") or 0)),
+            "done": bool(current.get("done") or value.get("done")),
+            "firstTry": bool(current.get("firstTry") or value.get("firstTry")),
+            "last": max(int(current.get("last") or 0), int(value.get("last") or 0)),
+        }
+    return merged
+
+
+def merge_drafts(old: dict, new: dict) -> dict:
+    """Writing/speaking drafts: the most recently edited copy wins."""
+    merged = dict(old)
+    for key, value in new.items():
+        if not isinstance(value, dict):
+            continue
+        current = merged.get(key)
+        if not isinstance(current, dict) or int(value.get("updated") or 0) >= int(current.get("updated") or 0):
+            merged[key] = value
+    return merged
+
+
+def prefs_payload(settings: dict) -> dict:
+    return {
+        "easy": bool(settings.get("easy_mode", True)),
+        "ttsRate": float(settings.get("tts_rate") or 0.92),
+        "fontScale": settings.get("font_scale") if settings.get("font_scale") in {"normal", "large"} else "normal",
+        "newLimit": int(settings.get("new_cards_day") or 10),
+    }
+
+
 def meta_payload() -> dict:
     path = DIST_DIR / "course-meta.json"
     try:
         return json.loads(path.read_text("utf-8"))
     except (OSError, json.JSONDecodeError):
         return {"modules": [], "vocabTotal": 0, "diagnostic": {"questions": 15}, "final": {"questions": 20}}
+
+
+def search_index(query: str, limit: int = 30) -> list[dict]:
+    q = (query or "").strip().lower()
+    if len(q) < 2:
+        return []
+    path = DIST_DIR / "search-index.json"
+    try:
+        entries = json.loads(path.read_text("utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    results = []
+    for entry in entries if isinstance(entries, list) else []:
+        haystack = f"{entry.get('title','')} {entry.get('label','')} {entry.get('text','')}".lower()
+        if q in haystack:
+            results.append(entry)
+        if len(results) >= limit:
+            break
+    return results
 
 
 def report_state() -> dict:
@@ -441,6 +534,8 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             return b"<h1>Course not built</h1><p>Run <code>node build.mjs</code> first.</p>"
         state = report_state()["course"]
+        with connect() as conn:
+            state["prefs"] = prefs_payload(read_settings(conn))
         payload = json.dumps(state, ensure_ascii=False).replace("</", "<\\/")
         inject = (
             "<script>window.__B2_STATE__ = " + payload + ";</script>\n"
@@ -461,6 +556,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(report_state())
             elif path == "/api/meta":
                 self.send_json(meta_payload())
+            elif path == "/api/search":
+                query = (parse_qs(urlparse(self.path).query).get("q") or [""])[0]
+                self.send_json({"ok": True, "results": search_index(query)})
+            elif path == "/api/backups":
+                names = [p.name for p in sorted(BACKUP_DIR.glob("*.db"))][-10:] if BACKUP_DIR.is_dir() else []
+                self.send_json({"ok": True, "backups": names})
             elif path == "/api/update":
                 self.send_json(updater.check())
             elif path == "/api/course-state":
@@ -516,13 +617,20 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/course-state":
                 self.save_course_state(data)
             elif path == "/api/course-state/reset":
+                snapshot_db("before-reset")
                 with connect() as conn:
                     conn.execute(
                         "UPDATE course_state SET json = ?, updated_at = ? WHERE id = 1",
-                        (json.dumps({"progress": {}, "srs": {}, "theme": read_settings(conn).get("theme", "light")},
+                        (json.dumps({"progress": {}, "srs": {}, "attempts": {}, "drafts": {},
+                                     "theme": read_settings(conn).get("theme", "light")},
                                     ensure_ascii=False), now_iso()),
                     )
                 self.send_json({"ok": True})
+            elif path == "/api/backup/snapshot":
+                created = snapshot_db("manual")
+                self.send_json({"ok": True, "snapshot": created})
+            elif path == "/api/backup/import":
+                self.import_backup(data)
             elif path == "/api/session":
                 seconds = max(0, min(600, int(data.get("seconds") or 0)))
                 if seconds:
@@ -544,6 +652,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/update/check":
                 self.send_json(updater.check(force=True))
             elif path == "/api/update/install":
+                snapshot_db("before-update")
                 result = updater.install()
                 self.send_json(result, 200 if result.get("ok") else 400)
             elif path == "/api/open":
@@ -581,6 +690,9 @@ class Handler(BaseHTTPRequestHandler):
     def save_course_state(self, data: dict) -> None:
         incoming_progress = data.get("progress") if isinstance(data.get("progress"), dict) else {}
         incoming_srs = data.get("srs") if isinstance(data.get("srs"), dict) else {}
+        incoming_attempts = data.get("attempts") if isinstance(data.get("attempts"), dict) else {}
+        incoming_drafts = data.get("drafts") if isinstance(data.get("drafts"), dict) else {}
+        incoming_prefs = data.get("prefs") if isinstance(data.get("prefs"), dict) else {}
         incoming_theme = data.get("theme") if data.get("theme") in {"light", "dark"} else None
         force = bool(data.get("force"))
         with connect() as conn:
@@ -588,21 +700,52 @@ class Handler(BaseHTTPRequestHandler):
             if force:
                 progress = incoming_progress
                 srs = incoming_srs
+                attempts = incoming_attempts
+                drafts = incoming_drafts
             else:
                 progress = merge_progress(current["progress"], incoming_progress)
                 srs = merge_srs(current["srs"], incoming_srs)
+                attempts = merge_attempts(current["attempts"], incoming_attempts)
+                drafts = merge_drafts(current["drafts"], incoming_drafts)
             theme = incoming_theme or current["theme"]
             stamp = now_iso()
             conn.execute(
                 "UPDATE course_state SET json = ?, updated_at = ? WHERE id = 1",
-                (json.dumps({"progress": progress, "srs": srs, "theme": theme}, ensure_ascii=False), stamp),
+                (json.dumps({"progress": progress, "srs": srs, "attempts": attempts,
+                             "drafts": drafts, "theme": theme}, ensure_ascii=False), stamp),
             )
             if incoming_theme:
                 conn.execute(
                     "UPDATE settings SET value = ? WHERE key = 'theme'",
                     (json.dumps(theme),),
                 )
+            pref_updates = self._prefs_to_settings(incoming_prefs)
+            for key, value in pref_updates.items():
+                conn.execute(
+                    "INSERT INTO settings(key, value) VALUES (?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                    (key, json.dumps(value, ensure_ascii=False)),
+                )
         self.send_json({"ok": True, "updatedAt": stamp})
+
+    @staticmethod
+    def _prefs_to_settings(prefs: dict) -> dict:
+        updates: dict[str, object] = {}
+        if "easy" in prefs:
+            updates["easy_mode"] = bool(prefs["easy"])
+        if "ttsRate" in prefs:
+            try:
+                updates["tts_rate"] = max(0.6, min(1.3, float(prefs["ttsRate"])))
+            except (TypeError, ValueError):
+                pass
+        if prefs.get("fontScale") in {"normal", "large"}:
+            updates["font_scale"] = prefs["fontScale"]
+        if "newLimit" in prefs:
+            try:
+                updates["new_cards_day"] = max(0, min(30, int(prefs["newLimit"])))
+            except (TypeError, ValueError):
+                pass
+        return updates
 
     def save_settings(self, data: dict) -> None:
         updates: dict[str, object] = {}
@@ -615,6 +758,28 @@ class Handler(BaseHTTPRequestHandler):
                 pass
         if data.get("theme") in {"light", "dark"}:
             updates["theme"] = data["theme"]
+        if "easy_mode" in data:
+            updates["easy_mode"] = bool(data["easy_mode"])
+        if "tts_rate" in data:
+            try:
+                updates["tts_rate"] = max(0.6, min(1.3, float(data["tts_rate"])))
+            except (TypeError, ValueError):
+                pass
+        if data.get("font_scale") in {"normal", "large"}:
+            updates["font_scale"] = data["font_scale"]
+        if "weekly_days" in data and isinstance(data["weekly_days"], list):
+            days = sorted({d for d in (int(x) for x in data["weekly_days"]) if 0 <= d <= 6})
+            updates["weekly_days"] = days
+        if "new_cards_day" in data:
+            try:
+                updates["new_cards_day"] = max(0, min(30, int(data["new_cards_day"])))
+            except (TypeError, ValueError):
+                pass
+        if "focus_minutes" in data:
+            try:
+                updates["focus_minutes"] = max(5, min(90, int(data["focus_minutes"])))
+            except (TypeError, ValueError):
+                pass
         if data.get("last_view") in ALLOWED_VIEWS:
             updates["last_view"] = data["last_view"]
         if "last_hash" in data:
@@ -633,10 +798,88 @@ class Handler(BaseHTTPRequestHandler):
                 conn.execute(
                     "UPDATE course_state SET json = ?, updated_at = ? WHERE id = 1",
                     (json.dumps({"progress": current["progress"], "srs": current["srs"],
+                                 "attempts": current.get("attempts", {}),
+                                 "drafts": current.get("drafts", {}),
                                  "theme": updates["theme"]}, ensure_ascii=False), now_iso()),
                 )
             settings = read_settings(conn)
         self.send_json({"ok": True, "settings": settings})
+
+    def import_backup(self, data: dict) -> None:
+        """Restore a JSON backup exported from /api/backup (with a snapshot first)."""
+        settings_in = data.get("settings") if isinstance(data.get("settings"), dict) else {}
+        notes_in = data.get("notes") if isinstance(data.get("notes"), list) else []
+        study_in = data.get("study") if isinstance(data.get("study"), list) else []
+        course_in = data.get("course") if isinstance(data.get("course"), dict) else {}
+        if not settings_in and not notes_in and not study_in and not course_in:
+            raise ValueError("backup file looks empty or invalid")
+        snapshot_db("before-import")
+        with connect() as conn:
+            allowed = {
+                "name": lambda v: str(v)[:80],
+                "weekly_goal": lambda v: max(30, min(1200, int(v))),
+                "theme": lambda v: v if v in {"light", "dark"} else "light",
+                "easy_mode": lambda v: bool(v),
+                "tts_rate": lambda v: max(0.6, min(1.3, float(v))),
+                "font_scale": lambda v: v if v in {"normal", "large"} else "normal",
+                "weekly_days": lambda v: sorted({d for d in (int(x) for x in v) if 0 <= d <= 6}) if isinstance(v, list) else [1, 3, 5],
+                "new_cards_day": lambda v: max(0, min(30, int(v))),
+                "focus_minutes": lambda v: max(5, min(90, int(v))),
+            }
+            imported_settings = 0
+            for key, convert in allowed.items():
+                if key not in settings_in:
+                    continue
+                try:
+                    value = convert(settings_in[key])
+                except (TypeError, ValueError):
+                    continue
+                conn.execute(
+                    "INSERT INTO settings(key, value) VALUES (?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                    (key, json.dumps(value, ensure_ascii=False)),
+                )
+                imported_settings += 1
+            conn.execute("DELETE FROM notes")
+            imported_notes = 0
+            for note in notes_in:
+                if not isinstance(note, dict) or not str(note.get("text") or "").strip():
+                    continue
+                stamp = now_iso()
+                conn.execute(
+                    "INSERT INTO notes(module, text, created_at, updated_at) VALUES (?, ?, ?, ?)",
+                    (max(0, min(11, int(note.get("module") or 0))), str(note["text"])[:6000],
+                     str(note.get("created_at") or stamp), str(note.get("updated_at") or stamp)),
+                )
+                imported_notes += 1
+            conn.execute("DELETE FROM study_log")
+            imported_days = 0
+            for row in study_in:
+                if not isinstance(row, dict):
+                    continue
+                try:
+                    day = date.fromisoformat(str(row.get("day") or ""))
+                    seconds = max(0, int(row.get("seconds") or 0))
+                except (TypeError, ValueError):
+                    continue
+                conn.execute(
+                    "INSERT INTO study_log(day, seconds) VALUES (?, ?)",
+                    (day.isoformat(), seconds),
+                )
+                imported_days += 1
+            state = {
+                "progress": course_in.get("progress") if isinstance(course_in.get("progress"), dict) else {},
+                "srs": course_in.get("srs") if isinstance(course_in.get("srs"), dict) else {},
+                "attempts": course_in.get("attempts") if isinstance(course_in.get("attempts"), dict) else {},
+                "drafts": course_in.get("drafts") if isinstance(course_in.get("drafts"), dict) else {},
+                "theme": course_in.get("theme") if course_in.get("theme") in {"light", "dark"} else "light",
+            }
+            conn.execute(
+                "UPDATE course_state SET json = ?, updated_at = ? WHERE id = 1",
+                (json.dumps(state, ensure_ascii=False), now_iso()),
+            )
+        self.send_json({"ok": True, "imported": {"settings": imported_settings,
+                                                  "notes": imported_notes, "studyDays": imported_days}})
 
     def save_note(self, data: dict) -> None:
         text = str(data.get("text") or "").strip()

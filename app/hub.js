@@ -165,19 +165,46 @@
     let known = 0;
     let seen = 0;
     let due = 0;
+    let fresh = 0;
     const now = Date.now();
     (state.meta.modules || []).forEach((m) => {
       Object.entries(m.vocab || {}).forEach(([type, count]) => {
         for (let i = 0; i < count; i += 1) {
           const card = srs[`${m.id}.${type}.${i}`];
-          if (!card) { due += 1; continue; }
+          if (!card) { fresh += 1; continue; }
           seen += 1;
           if ((card.box || 0) >= 4) known += 1;
           if (!card.due || card.due <= now) due += 1;
         }
       });
     });
-    return { known, seen, due, total: state.meta.vocabTotal || 0 };
+    return { known, seen, due, fresh, total: state.meta.vocabTotal || 0 };
+  }
+
+  function accuracyStats() {
+    const attempts = (state.data.course && state.data.course.attempts) || {};
+    const entries = Object.entries(attempts).filter(([, a]) => a && (a.tries || 0) > 0);
+    const firstTry = entries.filter(([, a]) => a.firstTry).length;
+    const bySection = {};
+    entries.forEach(([key, a]) => {
+      const parts = String(key).split(".");
+      const section = parts.length >= 2 ? parts[1] : "інше";
+      const bucket = bySection[section] || (bySection[section] = { tries: 0, wrong: 0 });
+      bucket.tries += a.tries || 0;
+      bucket.wrong += a.wrong || 0;
+    });
+    const weakest = Object.entries(bySection)
+      .filter(([, v]) => v.wrong > 0)
+      .sort((x, y) => (y[1].wrong / Math.max(1, y[1].tries)) - (x[1].wrong / Math.max(1, x[1].tries)))[0];
+    const wrongTotal = entries.reduce((s, [, a]) => s + (a.wrong || 0), 0);
+    const errorItems = entries.filter(([, a]) => a.wrong > 0).length;
+    return {
+      total: entries.length,
+      firstTryPct: entries.length ? Math.round((firstTry / entries.length) * 100) : null,
+      wrongTotal,
+      errorItems,
+      weakestSection: weakest ? weakest[0] : null,
+    };
   }
 
   function studyStats() {
@@ -370,6 +397,7 @@
           </div>
           <div class="focus-actions">
             <button class="btn btn-light" type="button" data-open-course="${esc(focus.hash)}">${esc(focus.cta)} <span aria-hidden="true">→</span></button>
+            ${focus.kind === "diagnostic" ? `<button class="btn btn-ghost-light" type="button" data-open-course="#/easy">🧭 Легкий старт · 10 хв</button>` : ""}
             <span class="time">${esc(focus.time)}</span>
           </div>
         </article>
@@ -386,7 +414,7 @@
             <div class="mini-top"><div class="mini-icon">${ICONS.vocab}</div><span class="mini-label">Лексика</span></div>
             <div>
               <div class="mini-value">${vocab.due}<small>карток</small></div>
-              <div class="mini-note">${vocab.due ? "на повторення сьогодні" : "усе повторено"}</div>
+              <div class="mini-note">${vocab.due ? "прострочено повторити" : "усе повторено"}${vocab.fresh ? ` · нових доступно: ${Math.min(vocab.fresh, Number(state.data.settings.new_cards_day ?? 10))}` : ""}</div>
             </div>
           </div>
           <div class="mini-card wide">
@@ -417,6 +445,7 @@
       <div class="bottom-grid">
         ${activityCard()}
         ${planCard(focus, vocab)}
+        ${analyticsCard()}
       </div>
     `;
   }
@@ -479,6 +508,54 @@
       </div>`;
   }
 
+  function coursePrefs() {
+    const s = state.data ? state.data.settings : {};
+    return {
+      easy: s.easy_mode !== false,
+      ttsRate: Number(s.tts_rate) || 0.92,
+      fontScale: s.font_scale === "large" ? "large" : "normal",
+      newLimit: Number(s.new_cards_day ?? 10),
+    };
+  }
+  function pushPrefsToCourse() {
+    const frame = $("#courseFrame");
+    try {
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: "b2:prefs", prefs: coursePrefs() }, "*");
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function applyFontScale(scale) {
+    document.body.classList.toggle("font-large", scale === "large");
+    pushPrefsToCourse();
+  }
+
+  function analyticsCard() {
+    const acc = accuracyStats();
+    const diag = (state.data.course.progress || {}).diagnostic || {};
+    const fin = (state.data.course.progress || {}).final || {};
+    const diagScore = diag["diagnostic.score"];
+    const finScore = fin["final.score"];
+    const sectionUa = { grammar: "граматика", use: "Use of English", reading: "читання", listening: "аудіювання", test: "міні-тести", srs: "лексика (SRS)" };
+    return `
+      <div class="panel-card">
+        <div class="panel-head">
+          <div><h3>Точність і слабкі місця</h3><p>За журналом спроб — без оцінок, лише напрямок</p></div>
+        </div>
+        ${acc.total ? `
+          <div class="plan-list">
+            <div class="plan-item done"><span class="plan-check">${ICONS.check}</span><span class="plan-text"><b>${acc.firstTryPct}% з першої спроби</b><span>у ${acc.total} вправах, де були спроби</span></span></div>
+            ${acc.weakestSection ? `<button class="plan-item" type="button" data-open-course="#/errors"><span class="plan-check">${ICONS.check}</span><span class="plan-text"><b>Найчастіше помиляєтеся: ${esc(sectionUa[acc.weakestSection] || acc.weakestSection)}</b><span>вправ із помилками: ${acc.errorItems} · відкрити роботу над помилками</span></span><span class="plan-arrow">→</span></button>` : `<div class="plan-item done"><span class="plan-check">${ICONS.check}</span><span class="plan-text"><b>Помилок поки немає</b><span>так тримати</span></span></div>`}
+            ${diagScore != null && finScore != null ? `<div class="plan-item done"><span class="plan-check">${ICONS.check}</span><span class="plan-text"><b>Діагностика ${diagScore}/15 → фінал ${finScore}/20</b><span>порівняйте свої стартові й фінішні результати</span></span></div>` : ""}
+          </div>
+          <p class="plan-note">Порада: 10 хвилин у розділі помилок після кожного модуля роблять більше, ніж година нового матеріалу.</p>
+        ` : `
+          <p class="small muted">Щойно почнете вправи, тут зʼявиться точність першої спроби та підказка, який розділ повторювати найчастіше.</p>
+          <div class="plan-list"><button class="plan-item" type="button" data-open-course="#/easy"><span class="plan-check">${ICONS.check}</span><span class="plan-text"><b>Легкий старт · 10 хвилин</b><span>5 слів і 3 вправи — мʼякий вхід без оцінок</span></span><span class="plan-arrow">→</span></button></div>
+        `}
+      </div>`;
+  }
+
   function planCard(focus, vocab) {
     const items = [];
     const focusLabel = focus.kind === "diagnostic"
@@ -504,6 +581,21 @@
       <span class="plan-text"><b>Занотувати 3 нові вирази</b><span>Своїми словами — найкраще запам'ятовується</span></span>
       <span class="plan-arrow">→</span>
     </button>`);
+
+    const plannedDays = Array.isArray(state.data.settings.weekly_days) ? state.data.settings.weekly_days : [1, 3, 5];
+    const todayDow = new Date().getDay();
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const map = studyStats().map;
+    const missedYesterday = plannedDays.includes(yesterday.getDay()) && !map.get(dayKey(yesterday));
+    if (missedYesterday) {
+      items.push(`<button class="plan-item" type="button" data-open-course="${esc(focus.hash)}">
+        <span class="plan-check">${ICONS.check}</span>
+        <span class="plan-text"><b>Надолуження · 15 хвилин</b><span>Учора був запланований день — коротка сесія сьогодні все виправить</span></span>
+        <span class="plan-arrow">→</span>
+      </button>`);
+    } else if (plannedDays.includes(todayDow)) {
+      items.push(`<div class="plan-item done"><span class="plan-check">${ICONS.check}</span><span class="plan-text"><b>Сьогодні — день занять за планом</b><span>${map.get(dayKey(new Date())) ? "вже розпочато, чудово" : "виберіть один маленький крок угорі"}</span></span></div>`);
+    }
 
     return `
       <div class="panel-card">
@@ -730,6 +822,21 @@
           <p>Ціль допомагає бачити, чи вистачає ритму. 180 хвилин на тиждень — це приблизно 3–4 сесії.</p>
           <label class="field"><span>Як до вас звертатися</span><input type="text" id="setName" maxlength="40" value="${esc(settings.name || "")}" placeholder="Наприклад, Андрію"></label>
           <label class="field"><span>Тижнева ціль, хвилин</span><input type="number" id="setGoal" min="30" max="1200" step="10" value="${Number(settings.weekly_goal) || 180}"></label>
+          <label class="field"><span><input type="checkbox" id="setEasy" ${settings.easy_mode === false ? "" : "checked"}> Щадний режим (легший вхід)</span>
+            <span class="small muted" style="display:block;margin-top:4px">Підказки раніше, толерантність до друкарських помилок, поступові нові слова.</span></label>
+          <label class="field"><span>Швидкість озвучення</span>
+            <select id="setTtsRate">${[0.75, 0.92, 1.1].map((r) => `<option value="${r}" ${Math.abs((Number(settings.tts_rate) || 0.92) - r) < 0.01 ? "selected" : ""}>${r}×</option>`).join("")}</select></label>
+          <label class="field"><span>Розмір шрифту</span>
+            <select id="setFontScale">
+              <option value="normal" ${settings.font_scale !== "large" ? "selected" : ""}>Звичайний</option>
+              <option value="large" ${settings.font_scale === "large" ? "selected" : ""}>Великий</option>
+            </select></label>
+          <label class="field"><span>Нових карток за сесію</span><input type="number" id="setNewLimit" min="0" max="30" step="1" value="${Number(settings.new_cards_day ?? 10)}"></label>
+          <label class="field"><span>Фокус-сесія, хвилин</span>
+            <select id="setFocusMinutes">${[15, 25, 50].map((n) => `<option value="${n}" ${Number(settings.focus_minutes || 25) === n ? "selected" : ""}>${n} хв</option>`).join("")}</select></label>
+          <fieldset class="field days-field"><span>Дні занять на тиждень</span>
+            <span class="days-row">${["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"].map((d, i) => `<label><input type="checkbox" data-weekday="${i}" ${(Array.isArray(settings.weekly_days) ? settings.weekly_days : [1, 3, 5]).includes(i) ? "checked" : ""}> ${d}</label>`).join("")}</span>
+          </fieldset>
           <button class="btn btn-primary" type="submit">Зберегти</button>
         </form>
 
@@ -760,11 +867,15 @@
 
         <div class="panel-card setting-card">
           <h3>Дані</h3>
-          <p>Прогрес, повторення, час занять і нотатки зберігаються у <code>data/b2-app.db</code>. Бекап — це один JSON-файл.</p>
+          <p>Прогрес, повторення, час занять і нотатки зберігаються у <code>data/b2-app.db</code>. Бекап — це один JSON-файл: експортуйте його перед перестановкою системи або перенесенням на інший компʼютер, а потім імпортуйте тут. Перед імпортом застосунок автоматично робить знімок поточних даних.</p>
           <div class="button-row">
             <button class="btn" type="button" data-open="data">Відкрити теку даних</button>
             <a class="btn" href="/api/backup">Експортувати бекап</a>
+            <button class="btn" type="button" data-act="backup-snapshot">Зробити знімок зараз</button>
           </div>
+          <label class="field" style="margin-top:14px"><span>Імпортувати бекап (.json)</span>
+            <input type="file" id="backupFile" accept="application/json,.json"></label>
+          <p class="small muted">Файл бекапу, створений кнопкою «Експортувати бекап». Імпорт замінює прогрес, нотатки, час занять і налаштування.</p>
         </div>
 
         <div class="panel-card setting-card danger-card">
@@ -779,12 +890,25 @@
   async function saveSettings(form) {
     const name = $("#setName").value.trim();
     const goal = Number($("#setGoal").value) || 180;
+    const easy = $("#setEasy") ? $("#setEasy").checked : true;
+    const ttsRate = $("#setTtsRate") ? Number($("#setTtsRate").value) : 0.92;
+    const fontScale = $("#setFontScale") ? $("#setFontScale").value : "normal";
+    const newLimit = $("#setNewLimit") ? Number($("#setNewLimit").value) : 10;
+    const focusMinutes = $("#setFocusMinutes") ? Number($("#setFocusMinutes").value) : 25;
+    const weeklyDays = $$("[data-weekday]").filter((c) => c.checked).map((c) => Number(c.dataset.weekday));
     const button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
     try {
-      const res = await api("/api/settings", { method: "POST", body: { name, weekly_goal: goal } });
+      const res = await api("/api/settings", { method: "POST", body: {
+        name, weekly_goal: goal, easy_mode: easy, tts_rate: ttsRate, font_scale: fontScale,
+        new_cards_day: newLimit, focus_minutes: focusMinutes, weekly_days: weeklyDays,
+      } });
       state.data.settings = res.settings;
+      resetFocusTimer();
+      applyFontScale(fontScale);
+      pushPrefsToCourse();
       updateChrome();
+      if (state.view === "dashboard") renderDashboard();
       toast("Налаштування збережено");
     } catch (err) {
       toast(err.message || "Не вдалося зберегти", "error");
@@ -830,14 +954,51 @@
       .catch(() => {});
   }
 
+  async function makeSnapshot() {
+    try {
+      const res = await api("/api/backup/snapshot", { method: "POST", body: {} });
+      toast(res.snapshot ? "Знімок бази збережено в data/backups" : "Знімок не вдався", res.snapshot ? undefined : "error");
+    } catch (err) {
+      toast(err.message || "Не вдалося зробити знімок", "error");
+    }
+  }
+
+  async function importBackupFile(file) {
+    if (!file) return;
+    if (!confirm("Імпортувати бекап? Поточні прогрес, нотатки та налаштування буде замінено (спершу автоматично збережеться знімок).")) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      const res = await api("/api/backup/import", { method: "POST", body: payload });
+      const data = await api("/api/state");
+      state.data = data;
+      try {
+        localStorage.removeItem("b2.progress");
+        localStorage.removeItem("b2.srs");
+        localStorage.removeItem("b2.attempts");
+        localStorage.removeItem("b2.drafts");
+      } catch (e) { /* ignore */ }
+      applyTheme(data.settings.theme || "light", false);
+      applyFontScale(data.settings.font_scale || "normal");
+      updateChrome();
+      reloadCourse();
+      renderSettings();
+      const imp = res.imported || {};
+      toast(`Бекап імпортовано: нотаток ${imp.notes ?? 0}, днів занять ${imp.studyDays ?? 0}`);
+    } catch (err) {
+      toast(err.message || "Не вдалося імпортувати бекап", "error");
+    }
+  }
+
   async function resetProgress() {
     if (!confirm("Скинути весь прогрес курсу? Відповіді, повторення й результати тестів буде видалено. Нотатки залишаться.")) return;
     try {
       await api("/api/course-state/reset", { method: "POST", body: {} });
-      state.data.course = { progress: {}, srs: {}, theme: state.data.settings.theme, updatedAt: null };
+      state.data.course = { progress: {}, srs: {}, attempts: {}, drafts: {}, theme: state.data.settings.theme, updatedAt: null };
       try {
         localStorage.removeItem("b2.progress");
         localStorage.removeItem("b2.srs");
+        localStorage.removeItem("b2.attempts");
+        localStorage.removeItem("b2.drafts");
       } catch (e) { /* ignore */ }
       const frame = $("#courseFrame");
       if (frame) {
@@ -849,6 +1010,87 @@
       toast("Прогрес скинуто");
     } catch (err) {
       toast(err.message || "Не вдалося скинути прогрес", "error");
+    }
+  }
+
+  /* ---------------- focus timer (Pomodoro) ---------------- */
+  const focus = { left: 25 * 60, running: false, timer: null };
+  function focusTotalSeconds() {
+    const mins = state.data ? Number(state.data.settings.focus_minutes || 25) : 25;
+    return Math.max(5, Math.min(90, mins || 25)) * 60;
+  }
+  function renderFocus() {
+    const el = $("#focusBtn");
+    if (!el) return;
+    const mm = String(Math.floor(focus.left / 60)).padStart(2, "0");
+    const ss = String(focus.left % 60).padStart(2, "0");
+    el.textContent = `⏱ ${mm}:${ss}`;
+    el.classList.toggle("running", focus.running);
+    el.title = focus.running ? "Пауза (клік) · скинути — подвійний клік" : "Старт фокус-сесії (клік) · скинути — подвійний клік";
+  }
+  function resetFocusTimer() {
+    focus.running = false;
+    if (focus.timer) { clearInterval(focus.timer); focus.timer = null; }
+    focus.left = focusTotalSeconds();
+    renderFocus();
+  }
+  function toggleFocus() {
+    if (focus.running) {
+      focus.running = false;
+      if (focus.timer) { clearInterval(focus.timer); focus.timer = null; }
+      renderFocus();
+      return;
+    }
+    if (focus.left <= 0) focus.left = focusTotalSeconds();
+    focus.running = true;
+    focus.timer = setInterval(() => {
+      focus.left -= 1;
+      renderFocus();
+      if (focus.left <= 0) {
+        focus.running = false;
+        clearInterval(focus.timer); focus.timer = null;
+        focus.left = 0;
+        renderFocus();
+        toast("Фокус-сесія завершена. Гарна робота — перепочиньте трохи.");
+      }
+    }, 1000);
+    renderFocus();
+  }
+
+  /* ---------------- global search (Ctrl+K) ---------------- */
+  let searchTimer = null;
+  function openSearch() {
+    const overlay = $("#searchOverlay");
+    if (!overlay) return;
+    overlay.hidden = false;
+    const input = $("#searchInput");
+    if (input) { input.value = ""; input.focus(); }
+    renderSearchResults([]);
+  }
+  function closeSearch() {
+    const overlay = $("#searchOverlay");
+    if (overlay) overlay.hidden = true;
+  }
+  function renderSearchResults(results) {
+    const box = $("#searchResults");
+    if (!box) return;
+    if (!results.length) {
+      box.innerHTML = `<p class="small muted">Введіть щонайменше 2 символи: назву теми, граматичне правило чи слово.</p>`;
+      return;
+    }
+    box.innerHTML = results.map((r) => `
+      <button type="button" class="search-item" data-search-hash="${esc(r.hash || "#/")}">
+        <b>${esc(r.title || "")}</b><span>${esc(r.label || "")}</span>
+        <span class="small muted">${esc(String(r.text || "").slice(0, 160))}</span>
+      </button>`).join("");
+  }
+  async function runSearch(query) {
+    if (query.trim().length < 2) { renderSearchResults([]); return; }
+    try {
+      const res = await api(`/api/search?q=${encodeURIComponent(query.trim())}`);
+      renderSearchResults(res.results || []);
+    } catch (e) {
+      renderSearchResults([]);
     }
   }
 
@@ -1028,6 +1270,20 @@
       return;
     }
 
+    if (event.target.closest('[data-act="backup-snapshot"]')) {
+      event.preventDefault();
+      makeSnapshot();
+      return;
+    }
+
+    const searchItem = event.target.closest("[data-search-hash]");
+    if (searchItem) {
+      event.preventDefault();
+      closeSearch();
+      navigate("course", { hash: searchItem.dataset.searchHash });
+      return;
+    }
+
     if (event.target.closest('[data-act="update-install"]')) {
       event.preventDefault();
       installUpdate();
@@ -1075,6 +1331,17 @@
     if (event.target.id === "noteSearch") {
       state.noteQuery = event.target.value;
       filterNotes();
+    } else if (event.target.id === "searchInput") {
+      const q = event.target.value;
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => runSearch(q), 180);
+    }
+  }
+
+  function onChange(event) {
+    if (event.target.id === "backupFile" && event.target.files && event.target.files[0]) {
+      importBackupFile(event.target.files[0]);
+      event.target.value = "";
     }
   }
 
@@ -1095,6 +1362,26 @@
     document.addEventListener("click", onClick);
     document.addEventListener("submit", onSubmit);
     document.addEventListener("input", onInput);
+    document.addEventListener("change", onChange);
+    const searchBtn = $("#searchBtn");
+    if (searchBtn) searchBtn.addEventListener("click", openSearch);
+    const searchOverlay = $("#searchOverlay");
+    if (searchOverlay) {
+      searchOverlay.addEventListener("click", (e) => { if (e.target === searchOverlay) closeSearch(); });
+    }
+    const focusBtn = $("#focusBtn");
+    if (focusBtn) {
+      focusBtn.addEventListener("click", toggleFocus);
+      focusBtn.addEventListener("dblclick", resetFocusTimer);
+    }
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === "Escape") {
+        closeSearch();
+      }
+    });
     $("#refreshBtn").addEventListener("click", refreshAll);
     $("#themeBtn").addEventListener("click", () => {
       applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
@@ -1116,6 +1403,7 @@
             type: "b2:theme",
             theme: document.documentElement.dataset.theme || "light",
           }, "*");
+          pushPrefsToCourse();
         } catch (e) { /* ignore */ }
       });
     }
@@ -1155,7 +1443,9 @@
       state.data = data;
       state.meta = meta;
       applyTheme(data.settings.theme || "light", false);
+      applyFontScale(data.settings.font_scale || "normal");
       updateChrome();
+      resetFocusTimer();
       bind();
 
       let storedHash = "#/";

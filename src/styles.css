@@ -687,3 +687,23 @@ body.embed .content { max-width: 1120px; padding: 30px 38px 90px; }
 @media (max-width: 860px) {
   body.embed .content { padding: 20px 18px 70px; }
 }
+
+/* ---------- v1.7: easy start, listening+, writing editor, recorder, mock ---------- */
+body.font-large { font-size: 18px; }
+body.font-large .content { line-height: 1.75; }
+.listen-para { margin: 6px 0; }
+#writingText, #speechTranscript {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); color: var(--ink); font: inherit; padding: 14px 16px;
+  resize: vertical;
+}
+#writingText:focus, #speechTranscript:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.writing-checklist li { list-style: none; }
+.writing-checklist input { margin-right: 8px; }
+.cheat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cheat-card { margin-top: 0 !important; }
+.cheat-card h3 { margin-bottom: 8px; }
+.two-list { columns: 2; }
+.mock-clock, [data-mock-clock] { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--accent-ink); }
+.err-item .tag { vertical-align: middle; }
+@media (max-width: 860px) { .cheat-grid { grid-template-columns: 1fr; } .two-list { columns: 1; } }

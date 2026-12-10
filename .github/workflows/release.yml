@@ -1,0 +1,68 @@
+name: Build and release (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: python -m pip install pyinstaller pymupdf genanki pillow
+
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build course files (HTML, PDF, Anki, search index)
+        run: node build.mjs
+
+      - name: Smoke-check the server
+        shell: powershell
+        run: |
+          $proc = Start-Process python -ArgumentList "app.py --no-window" -PassThru -NoNewWindow
+          try {
+            Start-Sleep -Seconds 6
+            $health = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/api/health
+            Write-Host $health.Content
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Build portable exe
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools/build_exe.ps1
+
+      - name: Publish GitHub release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $hash = (Get-FileHash "portable/B2-English-Course.exe" -Algorithm SHA256).Hash
+          $notes = @"
+          B2 English Course $tag
+
+          Портативна версія для Windows (10/11, потрібні Edge або Chrome).
+
+          Запуск: скачайте exe у будь-яку теку й запустіть подвійним кліком.
+          Дані зберігаються в теці data поруч з exe.
+
+          SHA-256:
+          $hash
+          "@
+          gh release create $tag "portable/B2-English-Course.exe" --title "B2 English Course $tag" --notes $notes --verify-tag

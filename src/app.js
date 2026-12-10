@@ -34,6 +34,13 @@
 
   let PROGRESS = store.get("b2.progress", {});
   let SRS = store.get("b2.srs", {});
+  let ATTEMPTS_PERSIST = store.get("b2.attempts", {}) || {};
+  let DRAFTS = store.get("b2.drafts", {}) || {};
+  let PREFS = Object.assign(
+    { easy: true, ttsRate: 0.92, fontScale: "normal", newLimit: 10 },
+    store.get("b2.prefs", {}) || {}
+  );
+  const EASY = () => PREFS.easy !== false;
   const THEME = store.get("b2.theme", "light");
 
   function syncSave(force) {
@@ -41,6 +48,53 @@
   }
   function saveProgress() { store.set("b2.progress", PROGRESS); syncSave(); }
   function saveSrs() { store.set("b2.srs", SRS); syncSave(); }
+  function saveAttempts() { store.set("b2.attempts", ATTEMPTS_PERSIST); syncSave(); }
+  function saveDrafts() { store.set("b2.drafts", DRAFTS); syncSave(); }
+  function savePrefs() { store.set("b2.prefs", PREFS); syncSave(); }
+
+  /* Persistent attempt journal: feeds the mistakes page and hub analytics. */
+  function recordAttempt(key, correct) {
+    const entry = ATTEMPTS_PERSIST[key] || { tries: 0, wrong: 0, done: false, firstTry: false, last: 0 };
+    if (correct && entry.done) return entry;
+    const first = entry.tries === 0 && !entry.done;
+    entry.tries += 1;
+    if (!correct) entry.wrong += 1;
+    if (correct) entry.done = true;
+    if (first) entry.firstTry = Boolean(correct);
+    entry.last = Date.now();
+    ATTEMPTS_PERSIST[key] = entry;
+    saveAttempts();
+    return entry;
+  }
+
+  function editDistance(a, b) {
+    const rows = a.length + 1, cols = b.length + 1;
+    const d = Array.from({ length: rows }, () => new Array(cols).fill(0));
+    for (let i = 0; i < rows; i++) d[i][0] = i;
+    for (let j = 0; j < cols; j++) d[0][j] = j;
+    for (let i = 1; i < rows; i++) {
+      for (let j = 1; j < cols; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+    }
+    return d[a.length][b.length];
+  }
+
+  /* Щадний режим: одна друкарська помилка в довгому слові не карається.
+     Короткі граматичні форми (know → known) навмисне не пробачаються. */
+  function answersMatch(value, accepted) {
+    const v = norm(value);
+    if (!v) return false;
+    const list = (accepted || []).map(norm);
+    if (list.includes(v)) return true;
+    if (!EASY()) return false;
+    return list.some((a) => {
+      if (Math.abs(a.length - v.length) > 1) return false;
+      const aw = a.split(" "), vw = v.split(" ");
+      return aw.length === vw.length && aw.every((w, i) =>
+        w === vw[i] || (w.length >= 7 && editDistance(w, vw[i]) <= 1));
+    });
+  }
 
   /* ---------------- helpers ---------------- */
   function esc(value) {
@@ -119,7 +173,7 @@
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-GB";
-    u.rate = rate || 0.92;
+    u.rate = rate || PREFS.ttsRate || 0.92;
     const preferred = voices.find((v) => /en-GB/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
     if (preferred) u.voice = preferred;
     speechSynthesis.speak(u);
@@ -133,6 +187,11 @@
     if (!parts.length) return { view: "home" };
     if (parts[0] === "review") return { view: "review" };
     if (parts[0] === "vocab") return { view: "vocab" };
+    if (parts[0] === "easy") return { view: "easy" };
+    if (parts[0] === "errors") return { view: "errors" };
+    if (parts[0] === "mock") return { view: "mock" };
+    if (parts[0] === "revision" && parts[1]) return { view: "revision", level: Number(parts[1]) };
+    if (parts[0] === "cheatsheet" && parts[1]) return { view: "cheatsheet", id: Number(parts[1]) };
     if (parts[0] === "final") return { view: "test", kind: "final" };
     if (parts[0] === "diagnostic") return { view: "test", kind: "diagnostic" };
     if (parts[0] === "m" && parts[1]) {
@@ -180,6 +239,8 @@
 
   function render() {
     stopSpeech();
+    stopMockTimer();
+    stopRecorder(false);
     const r = parseHash();
     updateSidebar(r);
     const view = $("#view");
@@ -187,6 +248,11 @@
     else if (r.view === "module" && byId.has(r.id)) view.innerHTML = renderModule(byId.get(r.id), r.tab);
     else if (r.view === "review") view.innerHTML = renderReview();
     else if (r.view === "vocab") view.innerHTML = renderVocabPage();
+    else if (r.view === "easy") view.innerHTML = renderEasyStart();
+    else if (r.view === "errors") view.innerHTML = renderErrors();
+    else if (r.view === "revision") view.innerHTML = renderRevision(r.level);
+    else if (r.view === "mock") view.innerHTML = renderMock();
+    else if (r.view === "cheatsheet" && byId.has(r.id)) view.innerHTML = renderCheatsheet(byId.get(r.id));
     else if (r.view === "test") view.innerHTML = r.kind === "final" ? renderTestPage(FINAL, "final") : renderTestPage(DIAG, "diagnostic");
     else view.innerHTML = renderHome();
     wireScreen();
@@ -256,7 +322,8 @@
         <h1>Англійська до рівня B2 за 12 тижнів</h1>
         <p class="lead">11 тематичних модулів, граматика, читання, аудіювання, письмо й говоріння. Одна система — три формати: PDF-зошит, інтерактив і Anki.</p>
         <div class="actions">
-          ${next ? `<a class="btn btn-primary" href="#/m/${next.id}">Продовжити: модуль ${next.id} →</a>` : `<a class="btn btn-primary" href="#/final">Фінальний тест →</a>`}
+          ${done < 15 ? `<a class="btn btn-primary" href="#/easy">🧭 Легкий старт · 10 хв</a>` : ""}
+          ${next ? `<a class="btn ${done < 15 ? "" : "btn-primary"}" href="#/m/${next.id}">Продовжити: модуль ${next.id} →</a>` : `<a class="btn btn-primary" href="#/final">Фінальний тест →</a>`}
           <a class="btn" href="b2-course.pdf" download>Завантажити PDF</a>
           <a class="btn" href="#/review">Повторення лексики</a>
         </div>
@@ -293,6 +360,31 @@
               <li><a href="#/vocab">Словник курсу</a> — усі слова з озвученням.</li>
               <li><a href="#/final">Фінальний тест</a> — після 11 модулів.</li>
             </ul>
+          </div>
+          <div class="panel">
+            <h3>Практика і повторення</h3>
+            <ul>
+              <li><a href="#/easy">Легкий старт</a> — 10 хвилин мʼякого входу: 5 слів і 3 легкі вправи.</li>
+              <li><a href="#/errors">Робота над помилками</a> — усі вправи, де ви помилялися, в одному місці. (${Object.values(ATTEMPTS_PERSIST).filter((a) => a.wrong > 0).length} напрацьовано)</li>
+              <li>Контрольні повторення: ${[3, 6, 9, 11].map((n) => `<a href="#/revision/${n}">після модуля ${n}</a>`).join(" · ")}</li>
+              <li><a href="#/mock">Mock-екзамен B2 First</a> — 30 питань із таймером на 60 хвилин.</li>
+              <li><a href="#/cheatsheet/1">Шпаргалка з граматики</a> — одна сторінка на модуль: <a href="#/cheatsheet/6">напр., модуль 6</a>.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Щадний режим ${EASY() ? "· увімкнено" : ""}</h3>
+            <p class="small muted" style="margin-bottom:8px">Підказки раніше, толерантність до друкарських помилок і менше нових карток за сесію. Вхід має бути легким — складність додасть сам курс.</p>
+            <label class="small"><input type="checkbox" id="easyToggle" ${EASY() ? "checked" : ""}> Увімкнути щадний режим</label>
+            <div class="small" style="margin-top:10px">Швидкість озвучення:
+              <select id="ttsRateSel">
+                ${[0.75, 0.92, 1.1].map((r) => `<option value="${r}" ${Math.abs((PREFS.ttsRate || 0.92) - r) < 0.01 ? "selected" : ""}>${r}×</option>`).join("")}
+              </select>
+            </div>
+            <div class="small" style="margin-top:6px">Нових карток за сесію:
+              <select id="newLimitSel">
+                ${[5, 10, 20].map((n) => `<option value="${n}" ${Number(PREFS.newLimit || 10) === n ? "selected" : ""}>${n}</option>`).join("")}
+              </select>
+            </div>
           </div>
           <div class="panel">
             <h3>Anki-колода</h3>
@@ -343,6 +435,8 @@
     const t = totals(m);
     const total = moduleTotal(m);
     const done = moduleDone(m.id);
+    const order = ["vocab", "grammar", "reading", "listening", "use", "writing", "speaking", "test"];
+    const nextTab = order.find((k) => { const s = sectionStat(m, k); return s.done < s.total; }) || "test";
     const sections = [
       ["vocab", "Лексика", `${m.vocab.length + m.collocations.length + m.phrasal.length} одиниць`, "Слова, колокації та фразові дієслова з прикладами."],
       ["grammar", "Граматика", `${t.grammar} вправ`, m.grammar.title],
@@ -372,7 +466,8 @@
       <div style="margin:22px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <div class="progress-track" style="flex:1;max-width:260px"><i style="width:${pct(done, total)}%"></i></div>
         <span class="small muted">${done} / ${total} виконано</span>
-        <a class="btn btn-primary btn-sm" href="#/m/${m.id}/vocab">Почати модуль →</a>
+        <a class="btn btn-primary btn-sm" href="#/m/${m.id}/${nextTab}">${done ? "Продовжити →" : "Почати модуль →"}</a>
+        <a class="btn btn-sm" href="#/cheatsheet/${m.id}">Шпаргалка модуля</a>
       </div>
       <div class="week-strip" style="margin-top:10px">
         ${sections.map(([key, label, count, desc]) => {
@@ -530,27 +625,53 @@
   }
 
   /* ---------------- listening ---------------- */
+  let LISTEN_RATE = PREFS.ttsRate || 0.92;
+  let LISTEN_SCRIPT = [];
   function renderListeningTab(m) {
     const l = m.listening;
+    LISTEN_SCRIPT = l.script.slice();
     const flat = l.script.join("\n\n");
+    const rates = [0.75, 0.92, 1.25].map((r) =>
+      `<button class="btn btn-sm ${Math.abs(LISTEN_RATE - r) < 0.01 ? "btn-primary" : ""}" data-act="listen-rate" data-rate="${r}">▶ ${r}×</button>`).join(" ");
+    const paragraphs = l.script.map((p, i) => {
+      const match = p.match(/^([A-Z][A-Za-z ]{1,20}):\s*(.*)$/);
+      const who = match ? match[1] : "";
+      const body = match ? match[2] : p;
+      return `<div class="listen-para"><button class="speak-btn" data-act="tts-speak" data-text="${attr(body)}" title="Прослухати цей фрагмент">▶</button> ${who ? `<b>${esc(who)}:</b> ` : ""}<span>${esc(body)}</span></div>`;
+    }).join("");
+    const dictation = l.script.map((p, i) => {
+      const match = p.match(/^([A-Z][A-Za-z ]{1,20}):\s*(.*)$/);
+      const body = match ? match[2] : p;
+      return `<div class="q" data-dict="${i}">
+        <span class="qn">${i + 1}.</span>
+        <button class="speak-btn" data-act="tts-speak" data-text="${attr(body)}" title="Прослухати">▶</button>
+        <input class="blank dictation-input" data-dict-input="${i}" autocomplete="off" spellcheck="false" aria-label="Диктовка, речення ${i + 1}" style="min-width:280px">
+        <button class="btn btn-sm" data-act="dictation-check" data-i="${i}">Перевірити</button>
+        <span class="feedback" data-dict-fb="${i}"></span>
+        <div class="small muted" data-dict-reveal="${i}" style="display:none"></div>
+      </div>`;
+    }).join("");
     return `
       <h2 class="section-title"><span class="no">04</span> Listening</h2>
       <p class="section-sub">${esc(l.context || "Прослухайте аудіо двічі та дайте відповіді.")}</p>
       <div class="audio-bar">
-        <button class="btn btn-primary btn-sm" data-act="tts-play" data-text="${attr(flat)}">▶ Прослухати</button>
+        <button class="btn btn-primary btn-sm" data-act="tts-play" data-text="${attr(flat)}">▶ Прослухати все</button>
         <button class="btn btn-sm" data-act="tts-stop">■ Стоп</button>
-        <span class="status">Озвучення браузера (en-GB). Спочатку слухайте без тексту.</span>
+        <span class="status">Швидкість: ${rates}</span>
       </div>
+      <p class="hint">Застрягли на фрагменті? Натисніть ▶ біля абзацу й слухайте стільки разів, скільки треба — це тренування, а не іспит.</p>
       <div class="ex-block">
         <h3>Questions</h3>
         <div class="q-list">${l.questions.map((q, i) => mcqHTML(q, `${m.id}.listening.${i + 1}`, i + 1, m.id)).join("")}</div>
       </div>
+      <div class="ex-block">
+        <h3>Диктовка (за бажанням)</h3>
+        <p class="hint">Прослухайте речення й надрукуйте його. Потім перевірте себе.</p>
+        ${dictation}
+      </div>
       <details class="ex-block">
         <summary style="cursor:pointer;font-weight:600">Показати скрипт (після відповідей)</summary>
-        <div class="script" style="margin-top:12px">${l.script.map((p) => {
-          const match = p.match(/^([A-Z][A-Za-z ]{1,20}):\s*(.*)$/);
-          return match ? `<p><span class="who">${esc(match[1])}:</span> ${esc(match[2])}</p>` : `<p>${esc(p)}</p>`;
-        }).join("")}</div>
+        <div class="script" style="margin-top:12px">${paragraphs}</div>
       </details>
       <div class="check-row"><a class="btn btn-primary" href="#/m/${m.id}/use">Далі: Use of English →</a></div>
     `;
@@ -603,9 +724,28 @@
   }
 
   /* ---------------- writing ---------------- */
+  function writingDraft(mid) {
+    const d = (DRAFTS[`${mid}.writing`] || {});
+    return { text: d.text || "", checklist: Array.isArray(d.checklist) ? d.checklist : [] };
+  }
+  function saveWritingDraft(mid, text, checklist) {
+    DRAFTS[`${mid}.writing`] = { text, checklist: checklist || [], updated: Date.now() };
+    saveDrafts();
+  }
+  function countWords(text) { return String(text || "").trim().split(/\s+/).filter(Boolean).length; }
+  function moduleVocabUsed(m, text) {
+    const lower = ` ${String(text || "").toLowerCase()} `;
+    const words = [...m.vocab, ...m.collocations, ...m.phrasal].map((v) => v.en.toLowerCase());
+    return words.filter((w) => lower.includes(w)).length;
+  }
   function renderWritingTab(m) {
     const w = m.writing;
     const done = (PROGRESS[m.id] || {})[`${m.id}.writing.done`];
+    const draft = writingDraft(m.id);
+    const words = countWords(draft.text);
+    const used = moduleVocabUsed(m, draft.text);
+    const range = (String(w.words || "").match(/(\d+)\s*[–-]\s*(\d+)/) || []).slice(1).map(Number);
+    const target = range.length === 2 ? range : [120, 180];
     return `
       <h2 class="section-title"><span class="no">06</span> Writing</h2>
       <h3 style="font-size:21px">${esc(w.title)}</h3>
@@ -615,14 +755,24 @@
         ${w.bullets && w.bullets.length ? `<ul class="small" style="margin:0;padding-left:18px">${w.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
         <p class="small muted" style="margin-top:8px">${w.words ? esc(w.words) : "120–180 слів"}</p>
       </div>
+      <div class="ex-block">
+        <h3>Ваш текст</h3>
+        <p class="hint">Пишіть просто тут — чернетка зберігається автоматично. Спочатку текст, потім краса: помилки розберемо за чеклістом.</p>
+        <textarea id="writingText" data-mod="${m.id}" rows="14" placeholder="Dear …" spellcheck="true">${esc(draft.text)}</textarea>
+        <div class="small muted" style="margin-top:8px">
+          <span data-writing-words>${words}</span> слів · ціль ${target[0]}–${target[1]} ·
+          слів/виразів модуля вжито: <span data-writing-vocab>${used}</span> ·
+          <span data-writing-saved>${draft.text ? "збережено" : "ще не збережено"}</span>
+        </div>
+      </div>
       <div class="model">
-        <div class="mh">Model answer</div>
+        <div class="mh">Model answer — порівняйте після свого тексту</div>
         ${w.model.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")}
       </div>
       <div class="two-col" style="margin-top:18px">
         <div class="panel">
           <h3>Чекліст перед здачею</h3>
-          <ul class="checklist">${w.checklist.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+          <ul class="checklist writing-checklist">${w.checklist.map((c, i) => `<li><label><input type="checkbox" data-writing-check="${i}" ${draft.checklist[i] ? "checked" : ""}> ${esc(c)}</label></li>`).join("")}</ul>
         </div>
         <div class="panel">
           <h3>Корисні фрази</h3>
@@ -637,12 +787,96 @@
   }
 
   /* ---------------- speaking ---------------- */
+  const REC = { stream: null, recorder: null, chunks: [], startedAt: 0, timer: null, url: null, recognition: null };
+  function stopRecorder(announce) {
+    if (REC.timer) { clearInterval(REC.timer); REC.timer = null; }
+    if (REC.recognition) { try { REC.recognition.stop(); } catch (e) {} REC.recognition = null; }
+    if (REC.recorder && REC.recorder.state !== "inactive") { try { REC.recorder.stop(); } catch (e) {} }
+    if (REC.stream) { REC.stream.getTracks().forEach((t) => t.stop()); REC.stream = null; }
+    REC.recorder = null;
+    const timerEl = $("#recTimer");
+    if (announce && timerEl) timerEl.textContent = "0:00";
+  }
+  function recElapsed() {
+    const s = Math.floor((Date.now() - REC.startedAt) / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  async function startRecorder() {
+    const btn = $("[data-act='rec-start']");
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      toast("Запис недоступний у цьому браузері — скористайтеся диктофоном телефону.");
+      return;
+    }
+    try {
+      REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      toast("Немає доступу до мікрофона. Дозвольте його в адресному рядку або запишіть на телефон.");
+      return;
+    }
+    REC.chunks = [];
+    REC.recorder = new MediaRecorder(REC.stream);
+    REC.recorder.ondataavailable = (e) => { if (e.data.size) REC.chunks.push(e.data); };
+    REC.recorder.onstop = () => {
+      const blob = new Blob(REC.chunks, { type: REC.recorder.mimeType || "audio/webm" });
+      if (REC.url) URL.revokeObjectURL(REC.url);
+      REC.url = URL.createObjectURL(blob);
+      const audio = $("#recAudio");
+      if (audio) { audio.src = REC.url; audio.hidden = false; }
+      const del = $("[data-act='rec-delete']");
+      if (del) del.hidden = false;
+    };
+    REC.recorder.start();
+    REC.startedAt = Date.now();
+    if (btn) btn.disabled = true;
+    const stop = $("[data-act='rec-stop']"); if (stop) stop.disabled = false;
+    REC.timer = setInterval(() => { const t = $("#recTimer"); if (t) t.textContent = recElapsed(); }, 500);
+    toast("Запис іде. Говоріть — таймер показує час.");
+  }
+  function stopRecorderButton() {
+    stopRecorder(true);
+    const start = $("[data-act='rec-start']"); if (start) start.disabled = false;
+    const stop = $("[data-act='rec-stop']"); if (stop) stop.disabled = true;
+  }
+  function speechSupported() { return "SpeechRecognition" in window || "webkitSpeechRecognition" in window; }
+  function startListening() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Розпізнавання мовлення недоступне в цьому браузері (Chrome — найкращий варіант)."); return; }
+    const rec = new SR();
+    rec.lang = "en-GB";
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.onresult = (e) => {
+      let text = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) text += e.results[i][0].transcript + " ";
+      }
+      const area = $("#speechTranscript");
+      if (area && text.trim()) {
+        area.value = (area.value + " " + text).trim();
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+    rec.onerror = () => { toast("Розпізнавання зупинилося — спробуйте ще раз."); };
+    rec.onend = () => { REC.recognition = null; };
+    REC.recognition = rec;
+    try { rec.start(); toast("Слухаю англійською… говоріть."); } catch (e) { toast("Не вдалося запустити розпізнавання."); }
+  }
+  function countSpeechPhrases(m, text) {
+    const lower = ` ${String(text || "").toLowerCase()} `;
+    const phrases = [...(m.speaking.phrases || []), ...((m.speaking.part2 && m.speaking.part2.points) || [])];
+    const found = phrases.filter((p) => lower.includes(String(p).toLowerCase().replace(/\.{3}.*$/, "").trim()));
+    const vocabUsed = moduleVocabUsed(m, text);
+    const el = $("[data-speech-result]");
+    if (el) el.innerHTML = `Фраз-цілей вжито: <b>${found.length}</b>${found.length ? " — " + found.slice(0, 4).map(esc).join("; ") : ""}. Нових слів модуля: <b>${vocabUsed}</b>.`;
+  }
+
   function renderSpeakingTab(m) {
     const s = m.speaking;
     const done = (PROGRESS[m.id] || {})[`${m.id}.speaking.done`];
+    const draft = (DRAFTS[`${m.id}.speaking`] || {});
     return `
       <h2 class="section-title"><span class="no">07</span> Speaking</h2>
-      <p class="section-sub">Записуйте себе на телефон: 1–2 хвилини на завдання. Потім слухайте й позначайте, що покращити.</p>
+      <p class="section-sub">Записуйте себе прямо тут: 1–2 хвилини на завдання. Потім слухайте й позначайте, що покращити. Або запишіть на телефон — як зручніше.</p>
       <div class="speak-grid">
         <div class="speak-card">
           <h3>Part 1 · Warm-up</h3>
@@ -652,6 +886,26 @@
           <h3>Part 2 · Long turn</h3>
           <p class="small" style="margin:0 0 6px">${esc(s.part2.prompt)}</p>
           <ul>${s.part2.points.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="ex-block">
+        <h3>Рекордер</h3>
+        <div class="audio-bar" style="margin:0">
+          <button class="btn btn-primary btn-sm" data-act="rec-start">● Почати запис</button>
+          <button class="btn btn-sm" data-act="rec-stop" disabled>■ Зупинити</button>
+          <span class="status" id="recTimer">0:00</span>
+          <button class="btn btn-sm btn-ghost" data-act="rec-delete" hidden>Видалити запис</button>
+        </div>
+        <audio id="recAudio" controls hidden style="margin-top:10px;width:100%"></audio>
+        <p class="hint">Запис живе лише в цій сесії й не надсилається нікуди — послухали, видалили, пішли далі.</p>
+        <div style="margin-top:12px">
+          <label class="small" for="speechTranscript">Транскрипт ${speechSupported() ? "(можна автоматично)" : "(вручну)"}</label>
+          <textarea id="speechTranscript" data-mod="${m.id}" rows="5" placeholder="What I said: …">${esc(draft.text || "")}</textarea>
+          <div class="check-row" style="margin-top:8px">
+            ${speechSupported() ? `<button class="btn btn-sm" data-act="speech-listen">▶ Диктувати англійською</button>` : ""}
+            <button class="btn btn-sm" data-act="speech-count" data-mod="${m.id}">Порахувати фрази й слова модуля</button>
+          </div>
+          <div class="small muted" data-speech-result></div>
         </div>
       </div>
       <div class="panel" style="margin-top:16px">
@@ -737,32 +991,57 @@
     const now = Date.now();
     return DECK.filter((c) => {
       const s = SRS[c.key];
-      return !s || !s.due || s.due <= now;
+      return s && (!s.due || s.due <= now);
     });
   }
+  function newCards() {
+    return DECK.filter((c) => !SRS[c.key]);
+  }
+  function newLimit() {
+    const n = Number(PREFS.newLimit);
+    return Number.isFinite(n) && n >= 0 ? n : 10;
+  }
 
-  function startSession(limit) {
-    const due = dueCards().slice(0, limit || 20);
-    session = { queue: due.map((c) => c.key), index: 0, revealed: false, reviewed: 0, again: 0 };
+  function startSession(limit, mode) {
+    const cap = limit || 20;
+    const queue = [];
+    dueCards().forEach((c) => { if (queue.length < cap) queue.push(c.key); });
+    let addedNew = 0;
+    newCards().forEach((c) => {
+      if (queue.length < cap && addedNew < newLimit()) { queue.push(c.key); addedNew += 1; }
+    });
+    session = { queue, index: 0, revealed: false, reviewed: 0, again: 0, mode: mode || "flash", typeWrong: 0 };
     render();
+  }
+  function acceptedUa(back) {
+    const variants = [back];
+    String(back).split(/[,;]/).forEach((part) => {
+      variants.push(part.replace(/\([^)]*\)/g, "").trim());
+      const inner = part.match(/\(([^)]*)\)/);
+      if (inner) variants.push(inner[1].trim());
+    });
+    return variants.map((v) => norm(v)).filter(Boolean);
   }
 
   function renderReview() {
     const due = dueCards();
+    const fresh = newCards();
     if (!session) {
-      const known = Object.values(SRS).filter((s) => s.box >= 4).length;
+      const known = DECK.filter((c) => (SRS[c.key] || {}).box >= 4).length;
+      const todayCount = Math.min(due.length + Math.min(fresh.length, newLimit()), 20);
       return `
         <div class="review-wrap">
           <h1>Повторення лексики</h1>
-          <p class="lead">Інтервальне повторення за системою Лейтнера: 1 → 3 → 7 → 14 → 30 днів.</p>
+          <p class="lead">Інтервальне повторення за системою Лейтнера: 1 → 3 → 7 → 14 → 30 днів. Нові картки додаються поступово — не більше ${newLimit()} за сесію, щоб вхід був легким.</p>
           <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
             <div class="stat"><b>${DECK.length}</b><span>усього карток</span></div>
-            <div class="stat"><b>${due.length}</b><span>на сьогодні</span></div>
+            <div class="stat"><b>${due.length}</b><span>прострочено повторити</span></div>
             <div class="stat"><b>${known}</b><span>засвоєно</span></div>
           </div>
           <div class="panel" style="text-align:center;padding:36px">
-            <p style="margin-bottom:16px">${due.length ? "Є картки, які час повторити." : "На сьогодні все повторено. Нові картки з’являться завтра."}</p>
-            ${due.length ? `<button class="btn btn-primary" data-act="srs-start" data-limit="20">Почати сесію (20 карток) →</button>` : `<a class="btn" href="#/m/1">Повернутися до модулів</a>`}
+            <p style="margin-bottom:16px">${todayCount ? `Сьогодні доступно до ${todayCount} карток (повторення + нові слова поступово).` : "На сьогодні все повторено. Нові картки з’являться у наступній сесії."}</p>
+            ${todayCount ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" data-act="srs-start" data-limit="20" data-mode="flash">Картки · до 20 →</button><button class="btn" data-act="srs-start" data-limit="20" data-mode="type">Ввести відповідь →</button></div>` : `<a class="btn" href="#/m/1">Повернутися до модулів</a>`}
+            <p class="small muted" style="margin-top:12px">Клавіші: <b>Пробіл</b> — показати відповідь, <b>1</b> «ще раз», <b>2</b> «добре», <b>3</b> «легко».</p>
           </div>
           <p class="small muted" style="margin-top:14px">«Ще раз» — картка повернеться завтра; «Добре» — через 1–3–7–14–30 днів; «Легко» — стрибок на два кроки.</p>
         </div>`;
@@ -783,14 +1062,15 @@
 
     return `
       <div class="review-wrap">
-        <div class="review-meta">Картка ${session.index + 1} із ${session.queue.length} · Модуль ${card.module}: ${esc(card.title)}</div>
+        <div class="review-meta">Картка ${session.index + 1} із ${session.queue.length} · Модуль ${card.module}: ${esc(card.title)}${session.mode === "type" ? " · введення відповіді" : ""}</div>
         <div class="flashcard">
           <div class="fc-module">Module ${card.module}</div>
           <div class="fc-front">${esc(card.front)}</div>
           <button class="speak-btn" style="margin-top:12px" data-act="speak" data-text="${attr(card.front)}">▶</button>
           ${session.revealed ? `
             <div class="fc-back">${esc(card.back)}</div>
-            <div class="fc-ex">${esc(card.ex)}</div>` : `<div class="fc-hint">Згадайте переклад, потім натисніть «Показати».</div>`}
+            <div class="fc-ex">${esc(card.ex)}</div>` : `<div class="fc-hint">${session.mode === "type" ? "Напишіть переклад українською й натисніть «Перевірити» (або Enter)." : "Згадайте переклад, потім натисніть «Показати»."}</div>`}
+          ${session.mode === "type" && !session.revealed ? `<div style="margin-top:14px"><input id="srsType" class="blank" autocomplete="off" placeholder="Переклад…" aria-label="Ваш переклад"> <button class="btn btn-sm btn-primary" data-act="srs-typecheck">Перевірити</button> <span class="feedback" data-srs-fb></span></div>` : ""}
         </div>
         <div class="review-actions">
           ${session.revealed ? `
@@ -803,8 +1083,27 @@
       </div>`;
   }
 
+  function checkSrsType() {
+    if (!session) return;
+    const card = DECK.find((c) => c.key === session.queue[session.index]);
+    const input = $("#srsType");
+    const fb = $("[data-srs-fb]");
+    if (!card || !input || !input.value.trim()) return;
+    if (answersMatch(input.value, acceptedUa(card.back))) {
+      session.revealed = true;
+      render();
+    } else {
+      session.typeWrong = (session.typeWrong || 0) + 1;
+      recordAttempt(`srs.${card.key}`, false);
+      if (session.typeWrong >= 2) { session.revealed = true; render(); return; }
+      if (fb) { fb.textContent = "✕ Не зовсім. Ще спроба — або «Показати відповідь»."; fb.className = "feedback bad"; }
+      input.classList.add("bad");
+    }
+  }
+
   function rateCard(rate) {
     const key = session.queue[session.index];
+    recordAttempt(`srs.${key}`, rate !== "again");
     const prev = SRS[key] || { box: 0 };
     let box = prev.box || 0;
     if (rate === "again") box = 0;
@@ -831,6 +1130,7 @@
         <div><h1>${esc(test.title)}</h1><div class="ua">${esc(test.titleUa || "")}</div></div>
       </div>
       <p class="lead">${esc(test.intro)}</p>
+      ${!isFinal ? `<div class="panel" style="margin-top:14px"><h3>Це не іспит</h3><p class="small">Відповідайте чесно й без словника — результат покаже лише стартову точку. Можна й пропустити: <a href="#/easy">легкий старт на 10 хвилин</a> або одразу <a href="#/m/1">модуль 1</a>. Помилки тут нічого не коштують.</p></div>` : ""}
       ${lastScore != null ? `<p class="small muted">Кращий результат: <b>${esc(lastScore)}</b> / ${test.questions.length}</p>` : ""}
       ${isFinal && test.parts ? test.parts.map((p) => `
         <div class="panel" style="margin-top:14px"><h3>${esc(p.title)}</h3><p class="small" style="margin:0">${esc(p.desc)}</p></div>`).join("") : ""}
@@ -863,6 +1163,7 @@
         if (chosen && Number(chosen.value) === j && j !== answer) l.style.background = "var(--danger-soft)";
       });
       if (chosen && Number(chosen.value) === answer) correct += 1;
+      if (chosen) recordAttempt(`${kind}.q${i + 1}`, Number(chosen.value) === answer);
     });
     PROGRESS[kind] = PROGRESS[kind] || {};
     PROGRESS[kind][`${kind}.score`] = correct;
@@ -877,6 +1178,7 @@
 
   /* ---------------- event wiring ---------------- */
   function wireScreen() {
+    if ($("[data-mock-clock]")) startMockTimer();
     // restore answered MCQ state after re-render
     $$("[data-mcq]").forEach((q) => {
       const key = q.dataset.mcq;
@@ -901,7 +1203,45 @@
     const act = el.dataset.act;
 
     if (act === "speak") { speak(el.dataset.text, 0.9); }
-    else if (act === "tts-play") { speak(el.dataset.text, 0.9); }
+    else if (act === "tts-play") { speak(el.dataset.text, LISTEN_RATE); }
+    else if (act === "tts-speak") { speak(el.dataset.text, LISTEN_RATE); }
+    else if (act === "listen-rate") {
+      LISTEN_RATE = Number(el.dataset.rate) || 0.92;
+      PREFS.ttsRate = LISTEN_RATE; savePrefs();
+      $$("[data-act='listen-rate']").forEach((b) => b.classList.toggle("btn-primary", Math.abs(Number(b.dataset.rate) - LISTEN_RATE) < 0.01));
+      render();
+    }
+    else if (act === "dictation-check") { checkDictation(Number(el.dataset.i)); }
+    else if (act === "rec-start") { startRecorder(); }
+    else if (act === "rec-stop") { stopRecorderButton(); }
+    else if (act === "rec-delete") {
+      stopRecorderButton();
+      const a = $("#recAudio"); if (a) { a.hidden = true; a.removeAttribute("src"); }
+      el.hidden = true;
+      if (REC.url) { URL.revokeObjectURL(REC.url); REC.url = null; }
+      toast("Запис видалено");
+    }
+    else if (act === "speech-listen") { startListening(); }
+    else if (act === "speech-count") { const m = byId.get(Number(el.dataset.mod)); if (m) countSpeechPhrases(m, $("#speechTranscript")?.value || ""); }
+    else if (act === "easy-reveal") {
+      const s = $(`[data-easy-ua="${el.dataset.i}"]`);
+      if (s) s.style.display = "";
+      el.disabled = true;
+    }
+    else if (act === "easy-rate") {
+      rateEasyCard(el.dataset.key, el.dataset.rate);
+      el.closest(".q").querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      toast(el.dataset.rate === "again" ? "Добре, слово повернеться у повторення завтра." : "Чудово, слово в повторенні.");
+    }
+    else if (act === "mock-finish") { finishMock(false); }
+    else if (act === "mock-reset") {
+      if (confirm("Почати mock-екзамен заново? Поточні відповіді цієї спроби буде очищено.")) {
+        delete PROGRESS.mock;
+        try { localStorage.removeItem("b2.mockDeadline"); } catch (e) {}
+        saveProgress();
+        render();
+      }
+    }
     else if (act === "tts-stop") { stopSpeech(); }
     else if (act === "mcq") { answerMCQ(el); }
     else if (act === "check-group") { checkGroup(el.dataset.group); }
@@ -915,7 +1255,8 @@
       render();
       updateOverall();
     }
-    else if (act === "srs-start") { startSession(Number(el.dataset.limit) || 20); }
+    else if (act === "srs-start") { startSession(Number(el.dataset.limit) || 20, el.dataset.mode || "flash"); }
+    else if (act === "srs-typecheck") { checkSrsType(); }
     else if (act === "srs-reveal") { session.revealed = true; render(); }
     else if (act === "srs-skip") { session.index += 1; session.revealed = false; render(); }
     else if (act === "srs-rate") { rateCard(el.dataset.rate); }
@@ -938,8 +1279,8 @@
     }
     else if (act === "reset-progress") {
       if (confirm("Скинути весь прогрес і повторення? Це незворотно.")) {
-        store.del("b2.progress"); store.del("b2.srs");
-        PROGRESS = {}; SRS = {}; session = null;
+        store.del("b2.progress"); store.del("b2.srs"); store.del("b2.attempts"); store.del("b2.drafts");
+        PROGRESS = {}; SRS = {}; ATTEMPTS_PERSIST = {}; DRAFTS = {}; session = null;
         syncSave(true);
         render(); updateOverall(); toast("Прогрес скинуто");
       }
@@ -950,6 +1291,21 @@
     if (e.key === "Enter" && e.target.matches("[data-input]")) {
       e.preventDefault();
       checkInput(e.target.closest("[data-key]"));
+      return;
+    }
+    if (e.key === "Enter" && e.target.id === "srsType") {
+      e.preventDefault();
+      checkSrsType();
+      return;
+    }
+    if (session && !e.target.matches("input, textarea, select")) {
+      if (e.code === "Space" && !session.revealed) {
+        e.preventDefault();
+        session.revealed = true;
+        render();
+      } else if (session.revealed && ["1", "2", "3"].includes(e.key)) {
+        rateCard(e.key === "1" ? "again" : e.key === "2" ? "good" : "easy");
+      }
     }
   });
 
@@ -960,13 +1316,29 @@
       const key = wrapper.dataset.key;
       const fb = $(`[data-fb="${key}"]`, wrapper);
       const accepted = (ANSWERS.get(key) || []).map(norm);
-      if (accepted.includes(norm(e.target.value))) {
+      if (answersMatch(e.target.value, accepted)) {
         // Record a corrected answer immediately, without waiting for Enter.
         checkInput(wrapper);
       } else {
         e.target.classList.remove("ok", "bad");
         if (fb && fb.textContent) { fb.textContent = ""; fb.className = "feedback"; }
       }
+      return;
+    }
+    if (e.target.id === "writingText") {
+      const mid = Number(e.target.dataset.mod);
+      const mod = byId.get(mid);
+      const checks = $$("[data-writing-check]").map((c) => c.checked);
+      saveWritingDraft(mid, e.target.value, checks);
+      const wEl = $("[data-writing-words]"); if (wEl) wEl.textContent = countWords(e.target.value);
+      const vEl = $("[data-writing-vocab]"); if (vEl && mod) vEl.textContent = moduleVocabUsed(mod, e.target.value);
+      const sEl = $("[data-writing-saved]"); if (sEl) sEl.textContent = "збережено";
+      return;
+    }
+    if (e.target.id === "speechTranscript") {
+      const mid = Number(e.target.dataset.mod);
+      DRAFTS[`${mid}.speaking`] = { text: e.target.value, updated: Date.now() };
+      saveDrafts();
       return;
     }
     if (e.target.matches("[data-act='filter']")) {
@@ -984,11 +1356,58 @@
     }
   });
 
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "easyToggle") {
+      PREFS.easy = e.target.checked;
+      savePrefs();
+      toast(e.target.checked ? "Щадний режим увімкнено: підказки раніше, дрібні помилки пробачаються." : "Щадний режим вимкнено.");
+      render();
+    } else if (e.target.id === "ttsRateSel") {
+      PREFS.ttsRate = Number(e.target.value) || 0.92;
+      LISTEN_RATE = PREFS.ttsRate;
+      savePrefs();
+      toast("Швидкість озвучення збережено");
+    } else if (e.target.id === "newLimitSel") {
+      PREFS.newLimit = Number(e.target.value) || 10;
+      savePrefs();
+      toast("Ліміт нових карток збережено");
+    } else if (e.target.matches("[data-writing-check]")) {
+      const area = $("#writingText");
+      if (area) {
+        const checks = $$("[data-writing-check]").map((c) => c.checked);
+        saveWritingDraft(Number(area.dataset.mod), area.value, checks);
+      }
+    }
+  });
+
   window.addEventListener("hashchange", () => {
     saveScroll();
     notifyLocation();
     render();
   });
+
+  function checkDictation(i) {
+    const wrap = $(`[data-dict="${i}"]`);
+    const input = $(`[data-dict-input="${i}"]`);
+    const fb = $(`[data-dict-fb="${i}"]`);
+    const reveal = $(`[data-dict-reveal="${i}"]`);
+    if (!wrap || !input || !fb) return;
+    const raw = LISTEN_SCRIPT[i] || "";
+    const match = raw.match(/^([A-Z][A-Za-z ]{1,20}):\s*(.*)$/);
+    const expected = match ? match[2] : raw;
+    if (!input.value.trim()) return;
+    if (answersMatch(input.value, [expected])) {
+      input.classList.remove("bad"); input.classList.add("ok");
+      fb.textContent = "✓ Точно так";
+      fb.className = "feedback ok";
+      if (reveal) reveal.style.display = "none";
+    } else {
+      input.classList.remove("ok"); input.classList.add("bad");
+      fb.textContent = "✕ Ще не те — послухайте ще раз або подивіться текст.";
+      fb.className = "feedback bad";
+      if (reveal) { reveal.style.display = "block"; reveal.textContent = `Текст: ${expected}`; }
+    }
+  }
 
   function checkInput(wrapper) {
     if (!wrapper) return;
@@ -1000,16 +1419,18 @@
     const value = norm(input.value);
     const fb = $(`[data-fb="${key}"]`, wrapper);
     if (!value) return;
-    if (accepted.includes(value)) {
+    if (answersMatch(input.value, accepted)) {
       input.classList.remove("bad"); input.classList.add("ok");
       if (fb) { fb.textContent = "✓ Правильно"; fb.className = "feedback ok"; }
       HINTS.delete(key); ATTEMPTS.delete(key);
       const box = $(`[data-reveal="${key}"]`, wrapper);
       if (box) box.style.display = "none";
+      recordAttempt(key, true);
       markKey(mod, key);
     } else {
       const tries = (ATTEMPTS.get(key) || 0) + 1;
       ATTEMPTS.set(key, tries);
+      recordAttempt(key, false);
       input.classList.remove("ok"); input.classList.add("bad");
       if (fb) {
         fb.textContent = tries >= 3
@@ -1017,7 +1438,7 @@
           : "✕ Ще не те — спробуйте ще раз";
         fb.className = "feedback bad";
       }
-      if (tries >= 2) showHint(wrapper, key, true);
+      if (tries >= (EASY() ? 1 : 2)) showHint(wrapper, key, true);
     }
   }
 
@@ -1145,7 +1566,16 @@
     if (chosen !== meta.answer) btn.classList.add("bad");
     const why = $(`[data-why="${key}"]`, wrapper);
     if (why) why.classList.add("show");
+    recordAttempt(key, chosen === meta.answer);
     if (chosen === meta.answer) markKey(mod, key);
+    updateBucketScore(mod);
+  }
+
+  function updateBucketScore(bucket) {
+    const el = $(`[data-bucket-score="${bucket}"]`);
+    if (!el) return;
+    const keys = String(el.dataset.bucketKeys || "").split(",").filter(Boolean);
+    el.innerHTML = `Виконано правильно: <b>${bucketScore(bucket, keys)}</b> із ${keys.length}`;
   }
 
   function markKey(mod, key) {
@@ -1179,6 +1609,270 @@
     const m = byId.get(mid);
     if (!m) return;
     $$(".tabs .tab").forEach((tab) => {});
+  }
+
+  /* ---------------- easy start / errors / revision / mock / cheatsheets ---------------- */
+  function primeMaps(m) {
+    m.grammar.gapfill.forEach((q, i) => ANSWERS.set(`${m.id}.grammar.gap.${i + 1}`, q.answer));
+    m.grammar.transform.forEach((q, i) => ANSWERS.set(`${m.id}.grammar.kw.${i + 1}`, q.answer));
+    m.use.wordFormation.forEach((q, i) => ANSWERS.set(`${m.id}.use.wf.${i + 1}`, q.answer));
+    m.use.keyWord.forEach((q, i) => ANSWERS.set(`${m.id}.use.kw.${i + 1}`, q.answer));
+  }
+  function parseExerciseKey(key) {
+    const parts = String(key).split(".");
+    const id = Number(parts[0]);
+    const m = byId.get(id);
+    if (!m) return null;
+    const n = Number(parts[parts.length - 1]);
+    const item = (arr) => (arr && arr[n - 1]) || null;
+    if (parts[1] === "grammar" && parts[2] === "gap") { const q = item(m.grammar.gapfill); return q && { m, tab: "grammar", label: "Граматика · пропуски", q, written: true, ua: q.text }; }
+    if (parts[1] === "grammar" && parts[2] === "kw") { const q = item(m.grammar.transform); return q && { m, tab: "grammar", label: "Граматика · трансформація", q, written: true, transform: true, ua: q.original }; }
+    if (parts[1] === "grammar" && parts[2] === "choice") { const q = item(m.grammar.choice); return q && { m, tab: "grammar", label: "Граматика · вибір", q }; }
+    if (parts[1] === "use" && parts[2] === "wf") { const q = item(m.use.wordFormation); return q && { m, tab: "use", label: "Use of English · словотворення", q, written: true, ua: q.text }; }
+    if (parts[1] === "use" && parts[2] === "kw") { const q = item(m.use.keyWord); return q && { m, tab: "use", label: "Use of English · key word", q, written: true, transform: true, ua: q.original }; }
+    if (parts[1] === "use" && parts[2] === "cloze") { const q = item(m.use.cloze); return q && { m, tab: "use", label: "Use of English · cloze", q }; }
+    if (parts[1] === "reading") { const q = item(m.reading.questions); return q && { m, tab: "reading", label: "Читання", q }; }
+    if (parts[1] === "listening") { const q = item(m.listening.questions); return q && { m, tab: "listening", label: "Аудіювання", q }; }
+    if (parts[1] === "test") { const q = item(m.test); return q && { m, tab: "test", label: `Міні-тест модуля ${id}`, q }; }
+    return null;
+  }
+  function rateEasyCard(key, rate) {
+    const prev = SRS[key] || { box: 0 };
+    let box = prev.box || 0;
+    if (rate === "again") box = 0;
+    else if (rate === "good") box = Math.min(box + 1, 5);
+    else box = Math.min(box + 2, 5);
+    const days = BOX_DAYS[box] || 0;
+    SRS[key] = { box, due: Date.now() + Math.max(days, rate === "again" ? 1 : 0) * 86400000, seen: (prev.seen || 0) + 1, last: Date.now() };
+    saveSrs();
+  }
+  function renderEasyStart() {
+    const m = MODULES[0];
+    primeMaps(m);
+    const words = m.vocab.slice(0, 5).map((v, i) => `
+      <div class="q" data-easy-word="${i}">
+        <span class="qn">${i + 1}.</span> <span class="sentence"><b>${esc(v.en)}</b></span>
+        <button class="speak-btn" data-act="speak" data-text="${attr(v.en)}">▶</button>
+        <span data-easy-ua="${i}" style="display:none"> — ${esc(v.ua)} <span class="small muted">(${esc(v.ex)})</span></span>
+        <span style="margin-left:8px">
+          <button class="btn btn-sm btn-ghost" data-act="easy-reveal" data-i="${i}">Показати переклад</button>
+          <button class="btn btn-sm" data-act="easy-rate" data-key="1.vocab.${i}" data-rate="again">Ще вчу</button>
+          <button class="btn btn-sm btn-primary" data-act="easy-rate" data-key="1.vocab.${i}" data-rate="good">Знаю</button>
+        </span>
+      </div>`).join("");
+    const gaps = m.grammar.gapfill.slice(0, 3).map((q, i) => {
+      const key = `1.grammar.gap.${i + 1}`;
+      return `<div class="q" data-key="${key}" data-mod="1" data-ua="${attr(q.text)}">
+        <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
+        <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
+        <div class="small muted" data-reveal="${key}" style="display:none"></div>
+      </div>`;
+    }).join("");
+    return `
+      <h1>Легкий старт</h1>
+      <p class="lead">Жодних тестів і жодних оцінок. Десять хвилин: пʼять слів і три легкі вправи. Якщо щось не виходить — підказка є простою кліком, а помилка нічого не коштує.</p>
+      <div class="ex-block">
+        <h3>Крок 1 · Пʼять слів про характер людей</h3>
+        <p class="hint">Слухайте вимову, згадайте переклад, потім відкрийте його. «Знаю» — слово піде в повторення, «Ще вчу» — повернеться завтра. Обидві відповіді правильні.</p>
+        ${words}
+      </div>
+      <div class="ex-block">
+        <h3>Крок 2 · Три речення з минулим і теперішнім</h3>
+        <p class="hint">Поставте дієслово в дужках у потрібну форму. Підказка покаже переклад речення українською — це нормально й корисно.</p>
+        ${gaps}
+      </div>
+      <div class="ex-block">
+        <h3>Крок 3 · Що далі</h3>
+        <p class="small">Гарний ритм — один маленький крок щодня. Далі можна піти в <a href="#/m/1/reading">читання модуля 1</a>, повторити слова в <a href="#/review">повторенні</a> або просто закрити застосунок — прогрес уже збережено.</p>
+        <div class="check-row"><a class="btn btn-primary" href="#/m/1/reading">До читання модуля 1 →</a><a class="btn" href="#/review">Повторити слова</a></div>
+      </div>`;
+  }
+  function renderErrors() {
+    const entries = Object.entries(ATTEMPTS_PERSIST)
+      .filter(([, a]) => a && a.wrong > 0)
+      .sort((a, b) => (b[1].wrong - a[1].wrong) || ((b[1].last || 0) - (a[1].last || 0)));
+    if (!entries.length) {
+      return `<h1>Робота над помилками</h1><p class="lead">Тут збиратимуться вправи, де ви помилялися, — щоб повернутися до них саме тоді, коли треба. Поки що чисто: жодної записаної помилки.</p><div class="check-row"><a class="btn btn-primary" href="#/m/1">До модуля 1 →</a></div>`;
+    }
+    const blocks = entries.map(([key, a]) => {
+      const parsed = parseExerciseKey(key);
+      const status = a.done ? `<span class="tag">виправлено ✓</span>` : `<span class="tag warm">помилок: ${a.wrong}</span>`;
+      if (key.startsWith("srs.")) {
+        const card = DECK.find((c) => c.key === key.slice(4));
+        return `<div class="ex-block"><b>Лексика</b> ${status}<p class="small" style="margin-top:8px">${card ? `<b>${esc(card.front)}</b> — ${esc(card.back)} · модуль ${card.module}` : esc(key)}</p><a class="btn btn-sm" href="#/review">Повторити в SRS →</a></div>`;
+      }
+      if (!parsed) {
+        return `<div class="ex-block"><b>${esc(key)}</b> ${status} <a class="btn btn-sm" href="#/">На головну</a></div>`;
+      }
+      const { m, tab, label, q } = parsed;
+      primeMaps(m);
+      let widget = "";
+      if (parsed.written && parsed.transform) {
+        widget = `<div class="q transform" data-key="${key}" data-mod="${m.id}" data-ua="${attr(parsed.ua || q.original)}">
+          <span class="orig">${esc(q.original)}</span> <span class="kw">${esc(q.keyword)}</span>
+          <div class="line"><span>${esc(q.start)}</span><input data-input="${key}" autocomplete="off" spellcheck="false"><span class="feedback" data-fb="${key}"></span>${hintBtn(key)}</div>
+          <div class="small muted" data-reveal="${key}" style="display:none"></div></div>`;
+      } else if (parsed.written) {
+        widget = `<div class="q" data-key="${key}" data-mod="${m.id}" data-ua="${attr(parsed.ua || q.text)}">
+          <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false">`)}</span>
+          <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
+          <div class="small muted" data-reveal="${key}" style="display:none"></div></div>`;
+      } else {
+        widget = mcqHTML(q, key, "›", m.id);
+      }
+      return `<div class="ex-block err-item"><div class="small muted">Модуль ${m.id} · ${esc(label)} · спроб: ${a.tries} ${status}</div>${widget}<a class="small" href="#/m/${m.id}/${tab}">Відкрити розділ повністю →</a></div>`;
+    }).join("");
+    return `<h1>Робота над помилками</h1><p class="lead">Кожна помилка — це підказка мозку, куди повернутися. Виправте вправи нижче ще раз: без тиску, із підказками. Найперші — найчастіші.</p>${blocks}`;
+  }
+  function bucketScore(bucket, keys) {
+    const p = PROGRESS[bucket] || {};
+    return keys.filter((k) => p[k]).length;
+  }
+  function renderRevision(level) {
+    if (![3, 6, 9, 11].includes(level)) return `<h1>Контрольне повторення</h1><p class="lead">Доступні повтори після модулів 3, 6, 9 і 11.</p>`;
+    const bucket = `rev${level}`;
+    const items = [];
+    const keys = [];
+    for (let mid = 1; mid <= level; mid++) {
+      const m = byId.get(mid);
+      [0, 2].forEach((idx) => {
+        const q = m.grammar.choice[idx];
+        if (!q) return;
+        const key = `${bucket}.${mid}.choice${idx + 1}`;
+        keys.push(key);
+        items.push(`<div class="small muted" style="margin-top:14px">Модуль ${mid} · граматика</div>` + mcqHTML(q, key, items.length + 1, bucket));
+      });
+      [0, 5].forEach((idx) => {
+        const q = m.test[idx];
+        if (!q) return;
+        const key = `${bucket}.${mid}.test${idx + 1}`;
+        keys.push(key);
+        items.push(`<div class="small muted" style="margin-top:14px">Модуль ${mid} · міні-тест</div>` + mcqHTML(q, key, items.length + 1, bucket));
+      });
+    }
+    const score = bucketScore(bucket, keys);
+    return `
+      <h1>Контрольне повторення після модуля ${level}</h1>
+      <p class="lead">Змішані питання з модулів 1–${level}: граматика і міні-тести. Без підготовки по гарячих слідах — саме так мозок і закріплює знання.</p>
+      <div class="test-score show" data-bucket-score="${bucket}" data-bucket-keys="${attr(keys.join(","))}">Виконано правильно: <b>${score}</b> із ${keys.length}</div>
+      <div class="ex-block">${items.join("")}</div>
+      <div class="check-row"><a class="btn" href="#/errors">Робота над помилками</a><a class="btn btn-primary" href="#/review">Повторити лексику →</a></div>`;
+  }
+  let mockTimerId = null;
+  function stopMockTimer() {
+    if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+  }
+  function finishMock(auto) {
+    stopMockTimer();
+    const total = Number($("[data-mock-total]")?.dataset.mockTotal || 0);
+    const p = PROGRESS.mock || {};
+    const correct = Object.entries(p).filter(([k, v]) => v && k.startsWith("mock.") && k !== "mock.score").length;
+    PROGRESS.mock = PROGRESS.mock || {};
+    PROGRESS.mock["mock.score"] = correct;
+    PROGRESS.mock["mock.total"] = total;
+    saveProgress();
+    const box = $("[data-mock-result]");
+    if (box) {
+      const pctv = total ? Math.round((correct / total) * 100) : 0;
+      box.innerHTML = `${auto ? "Час вийшов. " : ""}Результат mock-екзамену: <b>${correct} / ${total}</b> (${pctv}%). ${pctv >= 75 ? "Рівень упевнено тримається біля B2." : pctv >= 50 ? "База є — добрайтесь до слабких місць у розділі помилок." : "Хороший стартовий знімок: поверніться до модулів і спробуйте ще раз за кілька тижнів."}`;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    const clock = $("[data-mock-clock]");
+    if (clock) clock.textContent = "завершено";
+    try { localStorage.removeItem("b2.mockDeadline"); } catch (e) {}
+  }
+  function startMockTimer() {
+    const clock = $("[data-mock-clock]");
+    if (!clock) return;
+    let deadline = Number(store.get("b2.mockDeadline", 0) || 0);
+    if (!deadline || deadline < Date.now()) {
+      deadline = Date.now() + 60 * 60 * 1000;
+      store.set("b2.mockDeadline", deadline);
+    }
+    const tick = () => {
+      const left = Math.max(0, deadline - Date.now());
+      const mm = String(Math.floor(left / 60000)).padStart(2, "0");
+      const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+      clock.textContent = `залишилося ${mm}:${ss}`;
+      if (left <= 0) finishMock(true);
+    };
+    tick();
+    stopMockTimer();
+    mockTimerId = setInterval(tick, 1000);
+  }
+  function renderMock() {
+    const bucket = "mock";
+    const keys = [];
+    const reading = byId.get(5);
+    const listening = byId.get(8);
+    primeMaps(byId.get(4));
+    const readingQ = reading.reading.questions.map((q, i) => {
+      const key = `mock.reading.${i + 1}`; keys.push(key);
+      return mcqHTML(q, key, i + 1, bucket);
+    }).join("");
+    const listeningQ = listening.listening.questions.map((q, i) => {
+      const key = `mock.listening.${i + 1}`; keys.push(key);
+      return mcqHTML(q, key, i + 1, bucket);
+    }).join("");
+    const clozeParts = [2, 7, 10].map((mid) => {
+      const m = byId.get(mid);
+      return `<div class="small muted" style="margin-top:12px">Модуль ${mid}: ${esc(m.title)}</div>` + m.use.cloze.map((q, i) => {
+        const key = `mock.cloze${mid}.${i + 1}`; keys.push(key);
+        return mcqHTML(q, key, i + 1, bucket);
+      }).join("");
+    }).join("");
+    const wf = byId.get(4).use.wordFormation.map((q, i) => {
+      const key = `mock.wf.${i + 1}`; keys.push(key);
+      ANSWERS.set(key, q.answer);
+      return `<div class="q" data-key="${key}" data-mod="mock" data-ua="${attr(q.text)}">
+        <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
+        <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
+        <div class="small muted" data-reveal="${key}" style="display:none"></div></div>`;
+    }).join("");
+    const total = keys.length;
+    const score = bucketScore(bucket, keys);
+    const doneScore = (PROGRESS.mock || {})["mock.score"];
+    return `
+      <div data-mock-total="${total}">
+        <h1>Mock-екзамен B2 First</h1>
+        <p class="lead">Тренувальний іспит на ${total} завдань: читання, аудіювання, Use of English і словотворення. Таймер — 60 хвилин, але памʼятайте: це тренування, а не справжній іспит. Можна зупинитися й продовжити пізніше в межах сесії.</p>
+        <div class="panel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <b data-mock-clock>60:00</b>
+          <span class="small muted">Виконано правильно: ${score}/${total}</span>
+          <button class="btn btn-primary btn-sm" data-act="mock-finish">Завершити й оцінити</button>
+          <button class="btn btn-sm btn-ghost" data-act="mock-reset">Почати заново</button>
+        </div>
+        <div class="test-score" data-mock-result>${doneScore != null ? `Попередній результат: <b>${doneScore}</b> / ${total}. Нова спроба його перезапише.` : ""}</div>
+        <div class="ex-block">
+          <h3>Reading · ${esc(reading.reading.title)}</h3>
+          <article class="reading"><p class="lead">${esc(reading.reading.lead)}</p>${reading.reading.paragraphs.map((p, i) => `<p class="${i === 0 ? "drop" : ""}">${esc(p)}</p>`).join("")}</article>
+          ${readingQ}
+        </div>
+        <div class="ex-block">
+          <h3>Listening</h3>
+          <div class="audio-bar" style="margin:0 0 10px">
+            <button class="btn btn-primary btn-sm" data-act="tts-play" data-text="${attr(listening.listening.script.join("\n\n"))}">▶ Прослухати</button>
+            <button class="btn btn-sm" data-act="tts-stop">■ Стоп</button>
+          </div>
+          ${listeningQ}
+        </div>
+        <div class="ex-block"><h3>Use of English · cloze</h3>${clozeParts}</div>
+        <div class="ex-block"><h3>Word formation</h3>${wf}</div>
+      </div>`;
+  }
+  function renderCheatsheet(m) {
+    const g = m.grammar;
+    return `
+      <div class="module-head"><div class="module-num">${m.id}</div>
+        <div><h1>Шпаргалка: ${esc(g.title)}</h1><div class="ua">${esc(m.title)} · модуль ${m.id}</div></div></div>
+      <p class="lead">Одна сторінка для швидкого повторення перед міні-тестом або після перерви. Детальніше — у <a href="#/m/${m.id}/grammar">повному розділі граматики</a>.</p>
+      <div class="cheat-grid">
+        ${g.sections.map((s) => `<section class="ex-block cheat-card"><h3>${esc(s.h)}</h3>${s.body.map((p) => `<p class="small">${esc(p)}</p>`).join("")}${s.ex && s.ex.length ? `<ul class="small">${s.ex.map((e) => `<li><b>${esc(e.en)}</b> — ${esc(e.ua)}</li>`).join("")}</ul>` : ""}</section>`).join("")}
+        <section class="ex-block cheat-card"><h3>Типові помилки</h3><div class="mistakes">${g.mistakes.map((x) => `<div class="mistake"><div class="wrong">${esc(x.wrong)}</div><div class="right">${esc(x.right)}</div><div class="note">${esc(x.note)}</div></div>`).join("")}</div></section>
+        <section class="ex-block cheat-card"><h3>Лексика модуля</h3><ul class="small two-list">${[...m.vocab, ...m.collocations, ...m.phrasal].map((v) => `<li><b>${esc(v.en)}</b> — ${esc(v.ua)}</li>`).join("")}</ul></section>
+        <section class="ex-block cheat-card"><h3>Корисні фрази для письма</h3><div class="phrasebox">${m.writing.useful.map((p) => `<span>${esc(p)}</span>`).join("")}</div></section>
+      </div>
+      <div class="check-row"><a class="btn" href="#/m/${m.id}">← До модуля</a><a class="btn btn-primary" href="#/m/${m.id}/test">Міні-тест →</a></div>`;
   }
 
   /* ---------------- print view ---------------- */
@@ -1504,7 +2198,14 @@
       document.documentElement.dataset.theme = next;
       store.set("b2.theme", next);
     }
+    if (e.data && e.data.type === "b2:prefs" && e.data.prefs && typeof e.data.prefs === "object") {
+      PREFS = Object.assign({}, PREFS, e.data.prefs);
+      LISTEN_RATE = PREFS.ttsRate || LISTEN_RATE;
+      document.body.classList.toggle("font-large", PREFS.fontScale === "large");
+      savePrefs();
+    }
   });
+  document.body.classList.toggle("font-large", PREFS.fontScale === "large");
   if (isPrint) {
     document.body.classList.add("print-preview");
     if (document.readyState === "loading") {
