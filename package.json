@@ -1,6 +1,6 @@
 {
   "name": "b2_eng",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "B2 English course (12 weeks): PDF workbook, interactive HTML, Anki deck and a Windows desktop app",
   "main": "index.js",
   "scripts": {

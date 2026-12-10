@@ -66,3 +66,7 @@ jobs:
           $hash
           "@
           gh release create $tag "portable/B2-English-Course.exe" --title "B2 English Course $tag" --notes $notes --verify-tag
+          if (-not $?) {
+            Write-Host "Release $tag already exists; uploading the freshly built asset instead."
+            gh release upload $tag "portable/B2-English-Course.exe" --clobber
+          }

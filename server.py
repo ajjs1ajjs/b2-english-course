@@ -101,6 +101,20 @@ MISSING_PAGE = """<!doctype html>
 </main></body></html>"""
 
 
+def missing_page_html() -> bytes:
+    """Missing-files page with diagnostics, so a screenshot identifies the cause."""
+    details = (
+        f"version={APP_VERSION} frozen={FROZEN} "
+        f"resources={ROOT} expected={APP_DIR / 'hub.html'} "
+        f"hub_exists={(APP_DIR / 'hub.html').is_file()} exe={sys.executable}"
+    )
+    page = MISSING_PAGE.replace(
+        "</main>",
+        f"<p style='font-family:monospace;font-size:10px;word-break:break-all'>{html_escape(details)}</p></main>",
+    )
+    return page.encode("utf-8")
+
+
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -525,7 +539,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
         else:
-            self.serve_bytes(MISSING_PAGE.encode("utf-8"), "text/html; charset=utf-8", status=500)
+            self.serve_bytes(missing_page_html(), "text/html; charset=utf-8", status=500)
 
     def course_page(self) -> bytes:
         path = DIST_DIR / "b2-course.html"
@@ -578,7 +592,7 @@ class Handler(BaseHTTPRequestHandler):
                 if (APP_DIR / "hub.html").is_file():
                     self.serve_static(APP_DIR, "hub.html")
                 else:
-                    self.serve_bytes(MISSING_PAGE.encode("utf-8"), "text/html; charset=utf-8", status=500)
+                    self.serve_bytes(missing_page_html(), "text/html; charset=utf-8", status=500)
             elif path == "/course":
                 body = self.course_page()
                 self.serve_bytes(body, "text/html; charset=utf-8")

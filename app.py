@@ -154,6 +154,7 @@ def launch_window() -> subprocess.Popen | None:
 def run() -> int:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     log("starting B2 Course app")
+    log(f"resources={ROOT} data={DATA_DIR} hub_exists={(ROOT / 'app' / 'hub.html').is_file()} exe={sys.executable}")
 
     import updater
 
