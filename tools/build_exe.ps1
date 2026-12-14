@@ -4,7 +4,13 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$python = if ($env:PYTHON) { $env:PYTHON } else { "py" }
+$python = if ($env:PYTHON) {
+  $env:PYTHON
+} elseif (Get-Command python -ErrorAction SilentlyContinue) {
+  "python"
+} else {
+  "py"
+}
 
 & $python -m PyInstaller `
   --noconfirm --clean --onefile --windowed `
@@ -18,4 +24,13 @@ $python = if ($env:PYTHON) { $env:PYTHON } else { "py" }
   --specpath "$root\build" `
   "$root\app.py"
 
-Write-Host "Done: $root\portable\B2-English-Course.exe"
+if ($LASTEXITCODE -ne 0) {
+  throw "PyInstaller failed with exit code $LASTEXITCODE"
+}
+
+$exePath = Join-Path $root 'portable\B2-English-Course.exe'
+if (-not (Test-Path -LiteralPath $exePath)) {
+  throw "Expected portable executable was not produced: $exePath"
+}
+
+Write-Host "Done: $exePath"
