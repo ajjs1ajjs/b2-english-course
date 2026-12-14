@@ -1,6 +1,12 @@
 name: Build and release (Windows)
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.7.1; empty = v<VERSION>)"
+        required: false
+        default: ""
   push:
     tags:
       - "v*"
@@ -11,22 +17,27 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      PYTHON: python
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
+          cache: npm
 
       - name: Install Python dependencies
         run: python -m pip install pyinstaller pymupdf genanki pillow
 
       - name: Install Node dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build course files (HTML, PDF, Anki, search index)
         run: node build.mjs
@@ -45,15 +56,24 @@ jobs:
 
       - name: Build portable exe
         shell: powershell
-        run: powershell -ExecutionPolicy Bypass -File tools/build_exe.ps1
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_exe.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish GitHub release
         shell: powershell
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          $hash = (Get-FileHash "portable/B2-English-Course.exe" -Algorithm SHA256).Hash
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $tag = if ($env:INPUT_TAG) { $env:INPUT_TAG.Trim() } else { "v" + (Get-Content VERSION -Raw).Trim() }
+          } else {
+            $tag = $env:GITHUB_REF_NAME
+          }
+          $exe = "portable/B2-English-Course.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
           $notes = @"
           B2 English Course $tag
 
@@ -65,8 +85,11 @@ jobs:
           SHA-256:
           $hash
           "@
-          gh release create $tag "portable/B2-English-Course.exe" --title "B2 English Course $tag" --notes $notes --verify-tag
-          if (-not $?) {
+          $null = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
             Write-Host "Release $tag already exists; uploading the freshly built asset instead."
-            gh release upload $tag "portable/B2-English-Course.exe" --clobber
+            gh release upload $tag $exe --clobber
+          } else {
+            gh release create $tag $exe --title "B2 English Course $tag" --notes $notes --verify-tag
           }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
