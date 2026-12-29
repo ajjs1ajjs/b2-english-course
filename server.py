@@ -139,22 +139,33 @@ def connect() -> sqlite3.Connection:
 
 
 def prepare_materials() -> None:
-    """Copy the PDF and Anki deck next to the executable on first run.
+    """Copy the PDF and Anki deck next to the executable on first run or upgrade.
 
     In a frozen build those files live in a temporary extraction directory
     that is removed on exit, so opening them from the app would leave dead
-    links behind. Keeping a copy in data/materials makes them durable.
+    links behind. Keeping a copy in data/materials makes them durable, and
+    comparing the version stamp ensures updates refresh both PDF and Anki.
     """
     if not FROZEN:
         return
     MATERIALS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = MATERIALS_DIR / ".version"
+    stale = True
+    try:
+        stale = stamp.read_text("utf-8").strip() != APP_VERSION
+    except OSError:
+        stale = True
     pdf = DIST_DIR / "b2-course.pdf"
-    if pdf.is_file() and not (MATERIALS_DIR / pdf.name).is_file():
+    if pdf.is_file() and (stale or not (MATERIALS_DIR / pdf.name).is_file()):
         shutil.copy2(pdf, MATERIALS_DIR / pdf.name)
     anki_src = DIST_DIR / "anki"
     anki_dst = MATERIALS_DIR / "anki"
-    if anki_src.is_dir() and not anki_dst.exists():
-        shutil.copytree(anki_src, anki_dst)
+    if anki_src.is_dir() and (stale or not anki_dst.exists()):
+        shutil.copytree(anki_src, anki_dst, dirs_exist_ok=True)
+    try:
+        stamp.write_text(APP_VERSION, encoding="utf-8")
+    except OSError:
+        pass
 
 
 def snapshot_db(reason: str = "manual") -> str | None:
@@ -782,8 +793,11 @@ class Handler(BaseHTTPRequestHandler):
         if data.get("font_scale") in {"normal", "large"}:
             updates["font_scale"] = data["font_scale"]
         if "weekly_days" in data and isinstance(data["weekly_days"], list):
-            days = sorted({d for d in (int(x) for x in data["weekly_days"]) if 0 <= d <= 6})
-            updates["weekly_days"] = days
+            try:
+                days = sorted({d for d in (int(x) for x in data["weekly_days"]) if 0 <= d <= 6})
+                updates["weekly_days"] = days
+            except (TypeError, ValueError):
+                pass
         if "new_cards_day" in data:
             try:
                 updates["new_cards_day"] = max(0, min(30, int(data["new_cards_day"])))

@@ -181,7 +181,9 @@
 
   window.addEventListener("pagehide", function () {
     try {
+      if (localStorage.getItem(PROGRESS_KEY) === null && !forceNext) return;
       var body = collect();
+      if (forceNext) body.force = true;
       var blob = new Blob([JSON.stringify(body)], { type: "application/json" });
       if (navigator.sendBeacon) navigator.sendBeacon("/api/course-state", blob);
     } catch (e) { /* ignore */ }

@@ -9,6 +9,7 @@
   const DIAG = DATA.diagnostic;
   const TOC_PAGES = DATA.tocPages || {};
   const TRANSLATIONS = DATA.translations || {};
+  const SEARCH_INDEX = DATA.searchIndex || [];
   const byId = new Map(MODULES.map((m) => [m.id, m]));
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -80,17 +81,40 @@
     return d[a.length][b.length];
   }
 
+  const CONTRACTION_MAP = [
+    [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bwon't\b/g, "will not"],
+    [/\bshan't\b/g, "shall not"], [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"],
+    [/\bdidn't\b/g, "did not"], [/\bhaven't\b/g, "have not"], [/\bhasn't\b/g, "has not"],
+    [/\bhadn't\b/g, "had not"], [/\bwouldn't\b/g, "would not"], [/\bcouldn't\b/g, "could not"],
+    [/\bshouldn't\b/g, "should not"], [/\bmustn't\b/g, "must not"], [/\bneedn't\b/g, "need not"],
+    [/\bisn't\b/g, "is not"], [/\baren't\b/g, "are not"], [/\bwasn't\b/g, "was not"],
+    [/\bweren't\b/g, "were not"], [/\bi'm\b/g, "i am"], [/\byou're\b/g, "you are"],
+    [/\bwe're\b/g, "we are"], [/\bthey're\b/g, "they are"], [/\bi've\b/g, "i have"],
+    [/\byou've\b/g, "you have"], [/\bwe've\b/g, "we have"], [/\bthey've\b/g, "they have"],
+    [/\bi'll\b/g, "i will"], [/\byou'll\b/g, "you will"], [/\bhe'll\b/g, "he will"],
+    [/\bshe'll\b/g, "she will"], [/\bwe'll\b/g, "we will"], [/\bthey'll\b/g, "they will"],
+    [/\bit'll\b/g, "it will"], [/\blet's\b/g, "let us"],
+  ];
+  function expandContractions(s) {
+    let out = s;
+    for (const [re, rep] of CONTRACTION_MAP) out = out.replace(re, rep);
+    return out;
+  }
+
   /* Щадний режим: одна друкарська помилка в довгому слові не карається.
-     Короткі граматичні форми (know → known) навмисне не пробачаються. */
+     Короткі граматичні форми (know → known) навмисне не пробачаються.
+     Скорочені й повні форми (don't ↔ do not, can't ↔ cannot) еквівалентні. */
   function answersMatch(value, accepted) {
     const v = norm(value);
     if (!v) return false;
+    const vExp = expandContractions(v);
     const list = (accepted || []).map(norm);
-    if (list.includes(v)) return true;
+    if (list.some((a) => a === v || expandContractions(a) === vExp)) return true;
     if (!EASY()) return false;
     return list.some((a) => {
-      if (Math.abs(a.length - v.length) > 1) return false;
-      const aw = a.split(" "), vw = v.split(" ");
+      const aExp = expandContractions(a);
+      if (Math.abs(aExp.length - vExp.length) > 1) return false;
+      const aw = aExp.split(" "), vw = vExp.split(" ");
       return aw.length === vw.length && aw.every((w, i) =>
         w === vw[i] || (w.length >= 7 && editDistance(w, vw[i]) <= 1));
     });
@@ -163,22 +187,87 @@
 
   /* ---------------- speech ---------------- */
   let voices = [];
+  let speechQueueId = 0;
   function refreshVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
   if (window.speechSynthesis) {
     refreshVoices();
     speechSynthesis.onvoiceschanged = refreshVoices;
   }
+  function pickVoice(offset) {
+    const gb = voices.filter((v) => /en-GB/i.test(v.lang));
+    const pool = gb.length ? gb : voices.filter((v) => /^en/i.test(v.lang));
+    if (!pool.length) return null;
+    return pool[offset % pool.length];
+  }
+  function stripSpeaker(line) {
+    const match = String(line || "").match(/^([A-Z][A-Za-z .]{1,22}):\s*(.*)$/);
+    return match ? { who: match[1], body: match[2] } : { who: "", body: String(line || "") };
+  }
+  function clearSpeakingHighlight() {
+    $$(".listen-para.speaking").forEach((el) => el.classList.remove("speaking"));
+    const pauseBtn = $("[data-act='tts-pause']");
+    if (pauseBtn) { pauseBtn.disabled = true; pauseBtn.textContent = "❚❚ Пауза"; }
+  }
   function speak(text, rate) {
     if (!("speechSynthesis" in window)) { toast("Озвучення недоступне в цьому браузері."); return; }
+    speechQueueId += 1;
     speechSynthesis.cancel();
+    clearSpeakingHighlight();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-GB";
     u.rate = rate || PREFS.ttsRate || 0.92;
-    const preferred = voices.find((v) => /en-GB/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
+    const preferred = pickVoice(0);
     if (preferred) u.voice = preferred;
     speechSynthesis.speak(u);
   }
-  function stopSpeech() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function speakScript(lines, rate) {
+    if (!("speechSynthesis" in window)) { toast("Озвучення недоступне в цьому браузері."); return; }
+    speechQueueId += 1;
+    const myId = speechQueueId;
+    speechSynthesis.cancel();
+    clearSpeakingHighlight();
+    const speakers = new Map();
+    const parsed = (lines || []).map((line) => {
+      const p = stripSpeaker(line);
+      if (p.who && !speakers.has(p.who)) speakers.set(p.who, speakers.size);
+      return { ...p, voiceIdx: p.who ? speakers.get(p.who) : 0 };
+    });
+    const pauseBtn = $("[data-act='tts-pause']");
+    if (pauseBtn) { pauseBtn.disabled = false; pauseBtn.textContent = "❚❚ Пауза"; }
+    const playNext = (idx) => {
+      if (myId !== speechQueueId) return;
+      if (idx >= parsed.length) { clearSpeakingHighlight(); return; }
+      const item = parsed[idx];
+      $$(".listen-para.speaking").forEach((el) => el.classList.remove("speaking"));
+      const row = $(`[data-listen-para="${idx}"]`);
+      if (row) row.classList.add("speaking");
+      const u = new SpeechSynthesisUtterance(item.body);
+      u.lang = "en-GB";
+      u.rate = rate || PREFS.ttsRate || 0.92;
+      const v = pickVoice(item.voiceIdx);
+      if (v) u.voice = v;
+      u.onend = () => { if (myId === speechQueueId) setTimeout(() => playNext(idx + 1), 220); };
+      u.onerror = () => { if (myId === speechQueueId) clearSpeakingHighlight(); };
+      speechSynthesis.speak(u);
+    };
+    playNext(0);
+  }
+  function togglePauseSpeech() {
+    if (!("speechSynthesis" in window)) return;
+    const btn = $("[data-act='tts-pause']");
+    if (speechSynthesis.paused) {
+      speechSynthesis.resume();
+      if (btn) btn.textContent = "❚❚ Пауза";
+    } else if (speechSynthesis.speaking) {
+      speechSynthesis.pause();
+      if (btn) btn.textContent = "▶ Продовжити";
+    }
+  }
+  function stopSpeech() {
+    speechQueueId += 1;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    clearSpeakingHighlight();
+  }
 
   /* ---------------- routing ---------------- */
   function parseHash() {
@@ -237,7 +326,17 @@
   }, { passive: true });
   window.addEventListener("pagehide", saveScroll);
 
+  function closeMenu() {
+    const sb = $(".sidebar");
+    const ov = $(".overlay");
+    const btn = $(".menu-btn");
+    if (sb) sb.classList.remove("open");
+    if (ov) ov.classList.remove("show");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
   function render() {
+    closeMenu();
     stopSpeech();
     stopMockTimer();
     stopRecorder(false);
@@ -268,6 +367,9 @@
       if (nav === "home") active = r.view === "home";
       else if (nav === "review") active = r.view === "review";
       else if (nav === "vocab") active = r.view === "vocab";
+      else if (nav === "easy") active = r.view === "easy";
+      else if (nav === "errors") active = r.view === "errors";
+      else if (nav === "mock") active = r.view === "mock";
       else if (nav === "final") active = r.view === "test" && r.kind === "final";
       else if (nav === "diagnostic") active = r.view === "test" && r.kind === "diagnostic";
       else if (nav.startsWith("m:")) active = r.view === "module" && r.id === Number(nav.slice(2));
@@ -367,7 +469,7 @@
               <li><a href="#/easy">Легкий старт</a> — 10 хвилин мʼякого входу: 5 слів і 3 легкі вправи.</li>
               <li><a href="#/errors">Робота над помилками</a> — усі вправи, де ви помилялися, в одному місці. (${Object.values(ATTEMPTS_PERSIST).filter((a) => a.wrong > 0).length} напрацьовано)</li>
               <li>Контрольні повторення: ${[3, 6, 9, 11].map((n) => `<a href="#/revision/${n}">після модуля ${n}</a>`).join(" · ")}</li>
-              <li><a href="#/mock">Mock-екзамен B2 First</a> — 30 питань із таймером на 60 хвилин.</li>
+              <li><a href="#/mock">Mock-екзамен B2 First</a> — 33 завдання із таймером на 60 хвилин.</li>
               <li><a href="#/cheatsheet/1">Шпаргалка з граматики</a> — одна сторінка на модуль: <a href="#/cheatsheet/6">напр., модуль 6</a>.</li>
             </ul>
           </div>
@@ -388,8 +490,11 @@
           </div>
           <div class="panel">
             <h3>Anki-колода</h3>
-            <p class="small muted" style="margin-bottom:8px">У папці <code>dist/anki</code> — файл <code>b2-vocabulary.apkg</code> для Anki та TSV для імпорту.</p>
-            <a class="btn btn-sm" href="anki/b2-vocabulary.apkg" download>Завантажити .apkg</a>
+            <p class="small muted" style="margin-bottom:8px">242 нотатки (484 двосторонні картки EN↔UA) для інтервального повторення в Anki на компʼютері або телефоні.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-sm" href="anki/b2-vocabulary.apkg" download>Завантажити .apkg</a>
+              <a class="btn btn-sm btn-ghost" href="anki/b2-vocabulary.tsv" download>TSV</a>
+            </div>
           </div>
         </aside>
       </div>
@@ -486,10 +591,12 @@
     return items.map((v, i) => `
       <tr data-search="${attr((v.en + " " + v.ua + " " + v.ex).toLowerCase())}">
         <td class="en">${esc(v.en)}
-          <button class="speak-btn" data-act="speak" data-text="${attr(v.en)}" title="Озвучити">▶</button>
+          <button class="speak-btn" data-act="speak" data-text="${attr(v.en)}" title="Озвучити слово" aria-label="Озвучити ${attr(v.en)}">▶</button>
         </td>
         <td class="ua">${esc(v.ua)}</td>
-        <td class="ex">${esc(v.ex)}</td>
+        <td class="ex">${esc(v.ex)}
+          <button class="speak-btn" data-act="speak" data-text="${attr(v.ex)}" title="Озвучити приклад" aria-label="Озвучити приклад">▶</button>
+        </td>
         <td class="small muted" style="white-space:nowrap">${srsLabel(mid, type, i)}</td>
       </tr>`).join("");
   }
@@ -503,22 +610,28 @@
   function renderVocabTab(m) {
     return `
       <h2 class="section-title"><span class="no">01</span> Vocabulary</h2>
-      <p class="section-sub">${esc(m.vocabIntro || "Слова та вирази модуля. Натисніть ▶, щоб почути вимову.")}</p>
-      <div class="vocab-tools"><input type="search" placeholder="Пошук: слово, переклад або приклад…" data-act="filter" data-target="vocab-table"></div>
-      <div class="card pad" style="padding:8px 14px 14px">
-        <table class="v-table" id="vocab-table"><thead><tr><th>English</th><th>Українською</th><th>Example</th><th></th></tr></thead>
-        <tbody>${vocabRows(m.vocab, m.id, "vocab")}</tbody></table>
+      <p class="section-sub">${esc(m.vocabIntro || "Слова та вирази модуля. Натисніть ▶, щоб почути вимову слова або прикладу.")}</p>
+      <div class="vocab-tools">
+        <input type="search" placeholder="Пошук по всіх словах, колокаціях і фразових дієсловах…" data-act="filter" data-target="mod-vocab">
+        <a class="btn btn-sm" href="#/review" data-act="srs-mod-jump" data-mod="${m.id}">Повторити модуль →</a>
       </div>
-      <h3 style="margin-top:24px">Collocations</h3>
-      <div class="card pad" style="padding:8px 14px 14px">
-        <table class="v-table"><thead><tr><th>English</th><th>Українською</th><th>Example</th><th></th></tr></thead>
-        <tbody>${vocabRows(m.collocations, m.id, "coll")}</tbody></table>
+      <div id="mod-vocab">
+        <div class="card pad" style="padding:8px 14px 14px">
+          <table class="v-table" id="vocab-table"><thead><tr><th>English</th><th>Українською</th><th>Example</th><th></th></tr></thead>
+          <tbody>${vocabRows(m.vocab, m.id, "vocab")}</tbody></table>
+        </div>
+        <h3 style="margin-top:24px">Collocations</h3>
+        <div class="card pad" style="padding:8px 14px 14px">
+          <table class="v-table"><thead><tr><th>English</th><th>Українською</th><th>Example</th><th></th></tr></thead>
+          <tbody>${vocabRows(m.collocations, m.id, "coll")}</tbody></table>
+        </div>
+        <h3 style="margin-top:24px">Phrasal verbs & idioms</h3>
+        <div class="card pad" style="padding:8px 14px 14px">
+          <table class="v-table"><thead><tr><th>English</th><th>Українською</th><th>Example</th><th></th></tr></thead>
+          <tbody>${vocabRows(m.phrasal, m.id, "phrasal")}</tbody></table>
+        </div>
       </div>
-      <h3 style="margin-top:24px">Phrasal verbs & idioms</h3>
-      <div class="card pad" style="padding:8px 14px 14px">
-        <table class="v-table"><thead><tr><th>English</th><th>Українською</th><th>Example</th><th></th></tr></thead>
-        <tbody>${vocabRows(m.phrasal, m.id, "phrasal")}</tbody></table>
-      </div>
+      <div class="empty" data-empty-for="mod-vocab" style="display:none">Нічого не знайдено.</div>
       <div class="check-row"><a class="btn btn-primary" href="#/m/${m.id}/grammar">Далі: граматика →</a></div>
     `;
   }
@@ -612,8 +725,13 @@
       <h2 class="section-title"><span class="no">03</span> Reading</h2>
       <p class="section-sub">Прочитайте текст і дайте відповіді. Не користуйтеся словником під час першого читання.</p>
       <article class="reading">
-        <h2>${esc(r.title)}</h2>
-        <p class="lead">${esc(r.lead)}</p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div><h2>${esc(r.title)}</h2><p class="lead">${esc(r.lead)}</p></div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" data-act="tts-speak" data-text="${attr(r.paragraphs.join(" "))}">▶ Прослухати текст</button>
+            <button class="btn btn-sm btn-ghost" data-act="tts-stop">■</button>
+          </div>
+        </div>
         ${r.paragraphs.map((p, i) => `<p class="${i === 0 ? "drop" : ""}">${esc(p)}</p>`).join("")}
       </article>
       <div class="ex-block">
@@ -630,18 +748,14 @@
   function renderListeningTab(m) {
     const l = m.listening;
     LISTEN_SCRIPT = l.script.slice();
-    const flat = l.script.join("\n\n");
     const rates = [0.75, 0.92, 1.25].map((r) =>
       `<button class="btn btn-sm ${Math.abs(LISTEN_RATE - r) < 0.01 ? "btn-primary" : ""}" data-act="listen-rate" data-rate="${r}">▶ ${r}×</button>`).join(" ");
     const paragraphs = l.script.map((p, i) => {
-      const match = p.match(/^([A-Z][A-Za-z ]{1,20}):\s*(.*)$/);
-      const who = match ? match[1] : "";
-      const body = match ? match[2] : p;
-      return `<div class="listen-para"><button class="speak-btn" data-act="tts-speak" data-text="${attr(body)}" title="Прослухати цей фрагмент">▶</button> ${who ? `<b>${esc(who)}:</b> ` : ""}<span>${esc(body)}</span></div>`;
+      const { who, body } = stripSpeaker(p);
+      return `<div class="listen-para" data-listen-para="${i}"><button class="speak-btn" data-act="tts-speak" data-text="${attr(body)}" title="Прослухати цей фрагмент">▶</button> ${who ? `<b>${esc(who)}:</b> ` : ""}<span>${esc(body)}</span></div>`;
     }).join("");
     const dictation = l.script.map((p, i) => {
-      const match = p.match(/^([A-Z][A-Za-z ]{1,20}):\s*(.*)$/);
-      const body = match ? match[2] : p;
+      const { body } = stripSpeaker(p);
       return `<div class="q" data-dict="${i}">
         <span class="qn">${i + 1}.</span>
         <button class="speak-btn" data-act="tts-speak" data-text="${attr(body)}" title="Прослухати">▶</button>
@@ -655,11 +769,12 @@
       <h2 class="section-title"><span class="no">04</span> Listening</h2>
       <p class="section-sub">${esc(l.context || "Прослухайте аудіо двічі та дайте відповіді.")}</p>
       <div class="audio-bar">
-        <button class="btn btn-primary btn-sm" data-act="tts-play" data-text="${attr(flat)}">▶ Прослухати все</button>
+        <button class="btn btn-primary btn-sm" data-act="tts-play-script">▶ Прослухати все</button>
+        <button class="btn btn-sm" data-act="tts-pause" disabled>❚❚ Пауза</button>
         <button class="btn btn-sm" data-act="tts-stop">■ Стоп</button>
         <span class="status">Швидкість: ${rates}</span>
       </div>
-      <p class="hint">Застрягли на фрагменті? Натисніть ▶ біля абзацу й слухайте стільки разів, скільки треба — це тренування, а не іспит.</p>
+      <p class="hint">Імена спікерів автоматично прибрано з озвучення. Застрягли на фрагменті? Натисніть ▶ біля абзацу в скрипті чи диктовці.</p>
       <div class="ex-block">
         <h3>Questions</h3>
         <div class="q-list">${l.questions.map((q, i) => mcqHTML(q, `${m.id}.listening.${i + 1}`, i + 1, m.id)).join("")}</div>
@@ -733,17 +848,42 @@
     saveDrafts();
   }
   function countWords(text) { return String(text || "").trim().split(/\s+/).filter(Boolean).length; }
-  function moduleVocabUsed(m, text) {
-    const lower = ` ${String(text || "").toLowerCase()} `;
-    const words = [...m.vocab, ...m.collocations, ...m.phrasal].map((v) => v.en.toLowerCase());
-    return words.filter((w) => lower.includes(w)).length;
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  const IRREGULAR_STEMS = {
+    make: "(?:mak[a-z]*|made)", take: "(?:tak[a-z]*|took)", give: "(?:giv[a-z]*|gave)",
+    get: "(?:get[a-z]*|got[a-z]*)", break: "(?:break[a-z]*|brok[a-z]*)", strike: "(?:strik[a-z]*|struck)",
+    keep: "(?:keep[a-z]*|kept)", go: "(?:go[a-z]*|went|gone)", fall: "(?:fall[a-z]*|fell)",
+    pay: "(?:pay[a-z]*|paid)", grow: "(?:grow[a-z]*|grew)", come: "(?:com[a-z]*|came)",
+    have: "(?:hav[a-z]*|has|had)", meet: "(?:meet[a-z]*|met)", catch: "(?:catch[a-z]*|caught)",
+    throw: "(?:throw[a-z]*|threw)", see: "(?:see[a-z]*|saw)", burn: "(?:burn[a-z]*|burnt)",
+  };
+  function moduleVocabUsedList(m, text) {
+    const clean = String(text || "").toLowerCase();
+    if (!clean.trim()) return [];
+    const items = [...m.vocab, ...m.collocations, ...m.phrasal];
+    return items.filter((v) => {
+      const phrase = v.en.toLowerCase().replace(/\s*\/\s*.*$/, "").trim();
+      const words = phrase.split(/\s+/);
+      if (words.length === 1) {
+        const stem = phrase.length >= 6 ? phrase.replace(/(e|ed|ing|s)$/, "") : phrase;
+        return new RegExp(`\\b${escapeRe(stem)}[a-z'-]*\\b`, "i").test(clean);
+      }
+      const pattern = words.map((w) => {
+        if (IRREGULAR_STEMS[w]) return `\\b${IRREGULAR_STEMS[w]}\\b`;
+        if (w.length <= 3) return `\\b${escapeRe(w)}\\b`;
+        const stem = w.length >= 5 ? w.replace(/(e|ed|ing|s)$/, "") : w;
+        return `\\b${escapeRe(stem)}[a-z'-]*\\b`;
+      }).join("\\s+(?:[a-z'-]+\\s+){0,2}");
+      return new RegExp(pattern, "i").test(clean);
+    }).map((v) => v.en);
   }
+  function moduleVocabUsed(m, text) { return moduleVocabUsedList(m, text).length; }
   function renderWritingTab(m) {
     const w = m.writing;
     const done = (PROGRESS[m.id] || {})[`${m.id}.writing.done`];
     const draft = writingDraft(m.id);
     const words = countWords(draft.text);
-    const used = moduleVocabUsed(m, draft.text);
+    const usedList = moduleVocabUsedList(m, draft.text);
     const range = (String(w.words || "").match(/(\d+)\s*[–-]\s*(\d+)/) || []).slice(1).map(Number);
     const target = range.length === 2 ? range : [120, 180];
     return `
@@ -761,14 +901,18 @@
         <textarea id="writingText" data-mod="${m.id}" rows="14" placeholder="Dear …" spellcheck="true">${esc(draft.text)}</textarea>
         <div class="small muted" style="margin-top:8px">
           <span data-writing-words>${words}</span> слів · ціль ${target[0]}–${target[1]} ·
-          слів/виразів модуля вжито: <span data-writing-vocab>${used}</span> ·
+          слів/виразів модуля вжито: <span data-writing-vocab>${usedList.length}</span> ·
           <span data-writing-saved>${draft.text ? "збережено" : "ще не збережено"}</span>
         </div>
+        <div class="vocab-chips" data-writing-chips>${usedList.map((u) => `<span class="vocab-chip">✓ ${esc(u)}</span>`).join("")}</div>
       </div>
-      <div class="model">
-        <div class="mh">Model answer — порівняйте після свого тексту</div>
-        ${w.model.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")}
-      </div>
+      <details class="model-details">
+        <summary>Показати Model answer (порівняйте після свого тексту)</summary>
+        <div class="model">
+          <div class="mh">Model answer</div>
+          ${w.model.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")}
+        </div>
+      </details>
       <div class="two-col" style="margin-top:18px">
         <div class="panel">
           <h3>Чекліст перед здачею</h3>
@@ -838,7 +982,20 @@
     const stop = $("[data-act='rec-stop']"); if (stop) stop.disabled = true;
   }
   function speechSupported() { return "SpeechRecognition" in window || "webkitSpeechRecognition" in window; }
+  function updateSpeechBtn(active) {
+    const btn = $("[data-act='speech-listen']");
+    if (!btn) return;
+    btn.textContent = active ? "■ Зупинити диктування" : "▶ Диктувати англійською";
+    btn.classList.toggle("btn-primary", active);
+  }
   function startListening() {
+    if (REC.recognition) {
+      try { REC.recognition.stop(); } catch (e) {}
+      REC.recognition = null;
+      updateSpeechBtn(false);
+      toast("Диктування зупинено.");
+      return;
+    }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast("Розпізнавання мовлення недоступне в цьому браузері (Chrome — найкращий варіант)."); return; }
     const rec = new SR();
@@ -856,10 +1013,11 @@
         area.dispatchEvent(new Event("input", { bubbles: true }));
       }
     };
-    rec.onerror = () => { toast("Розпізнавання зупинилося — спробуйте ще раз."); };
-    rec.onend = () => { REC.recognition = null; };
+    rec.onerror = () => { REC.recognition = null; updateSpeechBtn(false); toast("Розпізнавання зупинилося — спробуйте ще раз."); };
+    rec.onend = () => { REC.recognition = null; updateSpeechBtn(false); };
     REC.recognition = rec;
-    try { rec.start(); toast("Слухаю англійською… говоріть."); } catch (e) { toast("Не вдалося запустити розпізнавання."); }
+    try { rec.start(); updateSpeechBtn(true); toast("Слухаю англійською… натисніть ще раз, щоб зупинити."); }
+    catch (e) { REC.recognition = null; updateSpeechBtn(false); toast("Не вдалося запустити розпізнавання."); }
   }
   function countSpeechPhrases(m, text) {
     const lower = ` ${String(text || "").toLowerCase()} `;
@@ -972,6 +1130,8 @@
   /* ---------------- SRS review ---------------- */
   const BOX_DAYS = [0, 1, 3, 7, 14, 30];
   let session = null;
+  let srsFilterMod = "all";
+  let srsDir = "en-ua";
 
   function buildDeck() {
     const cards = [];
@@ -987,15 +1147,18 @@
   }
   const DECK = buildDeck();
 
+  function filteredDeck() {
+    return srsFilterMod === "all" ? DECK : DECK.filter((c) => c.module === Number(srsFilterMod));
+  }
   function dueCards() {
     const now = Date.now();
-    return DECK.filter((c) => {
+    return filteredDeck().filter((c) => {
       const s = SRS[c.key];
       return s && (!s.due || s.due <= now);
     });
   }
   function newCards() {
-    return DECK.filter((c) => !SRS[c.key]);
+    return filteredDeck().filter((c) => !SRS[c.key]);
   }
   function newLimit() {
     const n = Number(PREFS.newLimit);
@@ -1007,10 +1170,11 @@
     const queue = [];
     dueCards().forEach((c) => { if (queue.length < cap) queue.push(c.key); });
     let addedNew = 0;
+    const freshCap = srsFilterMod === "all" ? newLimit() : Math.max(newLimit(), 22);
     newCards().forEach((c) => {
-      if (queue.length < cap && addedNew < newLimit()) { queue.push(c.key); addedNew += 1; }
+      if (queue.length < cap && addedNew < freshCap) { queue.push(c.key); addedNew += 1; }
     });
-    session = { queue, index: 0, revealed: false, reviewed: 0, again: 0, mode: mode || "flash", typeWrong: 0 };
+    session = { queue, index: 0, revealed: false, reviewed: 0, again: 0, mode: mode || "flash", dir: srsDir, typeWrong: 0 };
     render();
   }
   function acceptedUa(back) {
@@ -1024,22 +1188,38 @@
   }
 
   function renderReview() {
+    const pool = filteredDeck();
     const due = dueCards();
     const fresh = newCards();
     if (!session) {
-      const known = DECK.filter((c) => (SRS[c.key] || {}).box >= 4).length;
-      const todayCount = Math.min(due.length + Math.min(fresh.length, newLimit()), 20);
+      const known = pool.filter((c) => (SRS[c.key] || {}).box >= 4).length;
+      const freshCap = srsFilterMod === "all" ? newLimit() : Math.max(newLimit(), 22);
+      const todayCount = Math.min(due.length + Math.min(fresh.length, freshCap), 20);
       return `
         <div class="review-wrap">
           <h1>Повторення лексики</h1>
           <p class="lead">Інтервальне повторення за системою Лейтнера: 1 → 3 → 7 → 14 → 30 днів. Нові картки додаються поступово — не більше ${newLimit()} за сесію, щоб вхід був легким.</p>
+          <div class="srs-controls">
+            <label class="small">Модуль:
+              <select id="srsModSel">
+                <option value="all" ${srsFilterMod === "all" ? "selected" : ""}>Усі модулі (${DECK.length})</option>
+                ${MODULES.map((m) => `<option value="${m.id}" ${String(srsFilterMod) === String(m.id) ? "selected" : ""}>Модуль ${m.id}: ${esc(m.title)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="small">Напрямок:
+              <select id="srsDirSel">
+                <option value="en-ua" ${srsDir === "en-ua" ? "selected" : ""}>EN → UA</option>
+                <option value="ua-en" ${srsDir === "ua-en" ? "selected" : ""}>UA → EN</option>
+              </select>
+            </label>
+          </div>
           <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
-            <div class="stat"><b>${DECK.length}</b><span>усього карток</span></div>
+            <div class="stat"><b>${pool.length}</b><span>карток у вибірці</span></div>
             <div class="stat"><b>${due.length}</b><span>прострочено повторити</span></div>
             <div class="stat"><b>${known}</b><span>засвоєно</span></div>
           </div>
           <div class="panel" style="text-align:center;padding:36px">
-            <p style="margin-bottom:16px">${todayCount ? `Сьогодні доступно до ${todayCount} карток (повторення + нові слова поступово).` : "На сьогодні все повторено. Нові картки з’являться у наступній сесії."}</p>
+            <p style="margin-bottom:16px">${todayCount ? `Доступно до ${todayCount} карток (повторення + нові слова поступово).` : "На сьогодні все повторено. Оберіть інший модуль або поверніться завтра."}</p>
             ${todayCount ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" data-act="srs-start" data-limit="20" data-mode="flash">Картки · до 20 →</button><button class="btn" data-act="srs-start" data-limit="20" data-mode="type">Ввести відповідь →</button></div>` : `<a class="btn" href="#/m/1">Повернутися до модулів</a>`}
             <p class="small muted" style="margin-top:12px">Клавіші: <b>Пробіл</b> — показати відповідь, <b>1</b> «ще раз», <b>2</b> «добре», <b>3</b> «легко».</p>
           </div>
@@ -1056,21 +1236,24 @@
           <div class="big" style="font-size:44px">✓</div>
           <h1>Сесію завершено</h1>
           <p class="lead">Повторено карток: ${finished.reviewed}. З них «ще раз»: ${finished.again}.</p>
-          <div class="check-row" style="justify-content:center"><a class="btn btn-primary" href="#/review">До повторень</a><a class="btn" href="#/">На головну</a></div>
+          <div class="check-row" style="justify-content:center"><button class="btn btn-primary" data-act="srs-home">До повторень</button><a class="btn" href="#/">На головну</a></div>
         </div></div>`;
     }
 
+    const isReverse = session.dir === "ua-en";
+    const promptText = isReverse ? card.back : card.front;
+    const answerText = isReverse ? card.front : card.back;
     return `
       <div class="review-wrap">
-        <div class="review-meta">Картка ${session.index + 1} із ${session.queue.length} · Модуль ${card.module}: ${esc(card.title)}${session.mode === "type" ? " · введення відповіді" : ""}</div>
+        <div class="review-meta">Картка ${session.index + 1} із ${session.queue.length} · Модуль ${card.module}: ${esc(card.title)} · ${isReverse ? "UA → EN" : "EN → UA"}${session.mode === "type" ? " · введення" : ""}</div>
         <div class="flashcard">
           <div class="fc-module">Module ${card.module}</div>
-          <div class="fc-front">${esc(card.front)}</div>
-          <button class="speak-btn" style="margin-top:12px" data-act="speak" data-text="${attr(card.front)}">▶</button>
+          <div class="fc-front">${esc(promptText)}</div>
+          ${!isReverse || session.revealed ? `<button class="speak-btn" style="margin-top:12px" data-act="speak" data-text="${attr(card.front)}" title="Озвучити слово">▶</button>` : ""}
           ${session.revealed ? `
-            <div class="fc-back">${esc(card.back)}</div>
-            <div class="fc-ex">${esc(card.ex)}</div>` : `<div class="fc-hint">${session.mode === "type" ? "Напишіть переклад українською й натисніть «Перевірити» (або Enter)." : "Згадайте переклад, потім натисніть «Показати»."}</div>`}
-          ${session.mode === "type" && !session.revealed ? `<div style="margin-top:14px"><input id="srsType" class="blank" autocomplete="off" placeholder="Переклад…" aria-label="Ваш переклад"> <button class="btn btn-sm btn-primary" data-act="srs-typecheck">Перевірити</button> <span class="feedback" data-srs-fb></span></div>` : ""}
+            <div class="fc-back">${esc(answerText)}</div>
+            <div class="fc-ex">${esc(card.ex)} <button class="speak-btn" data-act="speak" data-text="${attr(card.ex)}" title="Озвучити приклад">▶</button></div>` : `<div class="fc-hint">${session.mode === "type" ? (isReverse ? "Напишіть англійський відповідник і натисніть «Перевірити» (або Enter)." : "Напишіть переклад українською й натисніть «Перевірити» (або Enter).") : "Згадайте відповідь, потім натисніть «Показати»."}</div>`}
+          ${session.mode === "type" && !session.revealed ? `<div style="margin-top:14px"><input id="srsType" class="blank" autocomplete="off" placeholder="${isReverse ? "English…" : "Переклад…"}" aria-label="Ваша відповідь"> <button class="btn btn-sm btn-primary" data-act="srs-typecheck">Перевірити</button> <span class="feedback" data-srs-fb></span></div>` : ""}
         </div>
         <div class="review-actions">
           ${session.revealed ? `
@@ -1089,13 +1272,15 @@
     const input = $("#srsType");
     const fb = $("[data-srs-fb]");
     if (!card || !input || !input.value.trim()) return;
-    if (answersMatch(input.value, acceptedUa(card.back))) {
+    const accepted = session.dir === "ua-en" ? [card.front] : acceptedUa(card.back);
+    if (answersMatch(input.value, accepted)) {
       session.revealed = true;
+      session.typeWrong = 0;
       render();
     } else {
       session.typeWrong = (session.typeWrong || 0) + 1;
       recordAttempt(`srs.${card.key}`, false);
-      if (session.typeWrong >= 2) { session.revealed = true; render(); return; }
+      if (session.typeWrong >= 2) { session.revealed = true; session.typeWrong = 0; render(); return; }
       if (fb) { fb.textContent = "✕ Не зовсім. Ще спроба — або «Показати відповідь»."; fb.className = "feedback bad"; }
       input.classList.add("bad");
     }
@@ -1117,6 +1302,7 @@
     if (rate === "again") session.again += 1;
     session.index += 1;
     session.revealed = false;
+    session.typeWrong = 0;
     render();
   }
 
@@ -1124,6 +1310,7 @@
   function renderTestPage(test, kind) {
     const isFinal = kind === "final";
     const lastScore = (PROGRESS[kind] || {})[`${kind}.score`];
+    const finalDraft = isFinal ? (DRAFTS["final.writing"] || {}).text || "" : "";
     return `
       <div class="module-head">
         <div class="module-num">${isFinal ? "★" : "?"}</div>
@@ -1139,11 +1326,17 @@
           <div class="final-q" data-test-q="${i}" data-answer="${q.answer}">
             <div class="q"><span class="qn">${i + 1}.</span> ${esc(q.text)}</div>
             <div class="opts">${q.options.map((o, j) => `<label><input type="radio" name="${kind}-q${i}" value="${j}"><span>${letter(j)}) ${esc(o)}</span></label>`).join("")}</div>
+            ${q.why ? `<div class="final-why" data-test-why="${i}">${esc(q.why)}</div>` : ""}
           </div>`).join("")}
         <div class="check-row"><button class="btn btn-primary" data-act="test-submit" data-kind="${kind}">Перевірити результат</button><button class="btn btn-ghost" data-act="test-reset" data-kind="${kind}">Очистити</button></div>
         <div class="test-score" data-test-result="${kind}"></div>
       </div>
-      ${test.writing ? `<div class="panel" style="margin-top:18px"><h3>${esc(test.writing.title)}</h3><p>${esc(test.writing.task)}</p></div>` : ""}
+      ${test.writing ? `<div class="ex-block" style="margin-top:18px">
+        <h3>${esc(test.writing.title)}</h3>
+        <p>${esc(test.writing.task)}</p>
+        <textarea id="finalWritingText" rows="12" placeholder="Write your essay here…" spellcheck="true">${esc(finalDraft)}</textarea>
+        <div class="small muted" style="margin-top:8px"><span data-final-words>${countWords(finalDraft)}</span> слів · ціль ${esc(test.writing.words || "180–220 слів")} · <span data-final-saved>${finalDraft ? "збережено" : "чернетка зберігається автоматично"}</span></div>
+      </div>` : ""}
       ${test.selfAssessment ? `<div class="panel" style="margin-top:14px"><h3>Can-do self-assessment</h3><ul class="checklist">${test.selfAssessment.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
       <div class="check-row"><a class="btn" href="#/">На головну</a></div>
     `;
@@ -1162,11 +1355,14 @@
         if (j === answer) l.style.background = "var(--ok-soft)";
         if (chosen && Number(chosen.value) === j && j !== answer) l.style.background = "var(--danger-soft)";
       });
+      const whyEl = $(`[data-test-why="${i}"]`, q);
+      if (whyEl) whyEl.classList.add("show");
       if (chosen && Number(chosen.value) === answer) correct += 1;
       if (chosen) recordAttempt(`${kind}.q${i + 1}`, Number(chosen.value) === answer);
     });
     PROGRESS[kind] = PROGRESS[kind] || {};
-    PROGRESS[kind][`${kind}.score`] = correct;
+    const prev = PROGRESS[kind][`${kind}.score`];
+    PROGRESS[kind][`${kind}.score`] = prev != null ? Math.max(Number(prev), correct) : correct;
     PROGRESS[kind][`${kind}.total`] = qs.length;
     saveProgress();
     const band = (kind === "final" ? FINAL.bands : DIAG.bands || []).find((b) => correct >= b.min && correct <= b.max);
@@ -1174,6 +1370,102 @@
     result.innerHTML = `Результат: <b>${correct} / ${qs.length}</b>${band ? ` — ${esc(band.label)}` : ""}`;
     result.classList.add("show");
     result.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* ---------------- standalone search & backup ---------------- */
+  function openCourseSearch() {
+    const modal = $("#courseSearchModal");
+    if (!modal) return;
+    modal.hidden = false;
+    const input = $("#courseSearchInput");
+    if (input) { input.value = ""; input.focus(); }
+    renderCourseSearch("");
+  }
+  function closeCourseSearch() {
+    const modal = $("#courseSearchModal");
+    if (modal) modal.hidden = true;
+  }
+  function renderCourseSearch(query) {
+    const box = $("#courseSearchResults");
+    if (!box) return;
+    const q = String(query || "").trim().toLowerCase();
+    if (q.length < 2) {
+      box.innerHTML = `<div class="small muted" style="padding:10px 12px">Введіть щонайменше 2 символи: слово, правило граматики або тему модуля.</div>`;
+      return;
+    }
+    const hits = [];
+    for (const entry of SEARCH_INDEX) {
+      const hay = `${entry.title || ""} ${entry.label || ""} ${entry.text || ""}`.toLowerCase();
+      if (hay.includes(q)) hits.push(entry);
+      if (hits.length >= 25) break;
+    }
+    if (!hits.length) {
+      box.innerHTML = `<div class="small muted" style="padding:10px 12px">Нічого не знайдено.</div>`;
+      return;
+    }
+    box.innerHTML = hits.map((h) => `
+      <button type="button" class="search-hit" data-act="search-go" data-hash="${attr(h.hash || "#/")}">
+        <b>${esc(h.title)}</b>
+        <span class="meta">${esc(h.label)}</span>
+        <span class="small muted">${esc(String(h.text || "").slice(0, 140))}</span>
+      </button>`).join("");
+  }
+  function exportStandaloneBackup() {
+    const payload = {
+      app: { name: "B2 English Course", version: COURSE.version },
+      exportedAt: new Date().toISOString(),
+      course: {
+        progress: PROGRESS,
+        srs: SRS,
+        attempts: ATTEMPTS_PERSIST,
+        drafts: DRAFTS,
+        theme: document.documentElement.dataset.theme || "light",
+      },
+      prefs: PREFS,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `b2-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Бекап прогресу збережено");
+  }
+  async function importStandaloneBackup(file) {
+    if (!file) return;
+    if (!confirm("Імпортувати бекап прогресу? Поточні дані в цьому браузері буде замінено.")) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const src = (data && typeof data.course === "object" && data.course) ? data.course : data;
+      if (!src || (typeof src.progress !== "object" && typeof src.srs !== "object")) {
+        throw new Error("Невірний формат файлу бекапу.");
+      }
+      PROGRESS = src.progress && typeof src.progress === "object" ? src.progress : {};
+      SRS = src.srs && typeof src.srs === "object" ? src.srs : {};
+      ATTEMPTS_PERSIST = src.attempts && typeof src.attempts === "object" ? src.attempts : {};
+      DRAFTS = src.drafts && typeof src.drafts === "object" ? src.drafts : {};
+      if (data.prefs && typeof data.prefs === "object") PREFS = Object.assign({}, PREFS, data.prefs);
+      if (src.theme === "dark" || src.theme === "light") {
+        document.documentElement.dataset.theme = src.theme;
+        store.set("b2.theme", src.theme);
+      }
+      document.body.classList.toggle("font-large", PREFS.fontScale === "large");
+      store.set("b2.progress", PROGRESS);
+      store.set("b2.srs", SRS);
+      store.set("b2.attempts", ATTEMPTS_PERSIST);
+      store.set("b2.drafts", DRAFTS);
+      store.set("b2.prefs", PREFS);
+      syncSave(true);
+      session = null;
+      render();
+      updateOverall();
+      toast("Прогрес успішно відновлено");
+    } catch (err) {
+      toast(err.message || "Не вдалося прочитати файл бекапу");
+    }
   }
 
   /* ---------------- event wiring ---------------- */
@@ -1195,6 +1487,18 @@
         if (why) why.classList.add("show");
       }
     });
+    // restore completed written exercises (gap-fill, transform, word formation, key word)
+    $$("[data-key]").forEach((w) => {
+      const key = w.dataset.key;
+      const mod = w.dataset.mod;
+      if (!(PROGRESS[mod] || {})[key]) return;
+      const input = $("[data-input]", w);
+      const ans = (ANSWERS.get(key) || [])[0];
+      if (input && !input.value && ans) input.value = ans;
+      if (input) { input.classList.remove("bad"); input.classList.add("ok"); }
+      const fb = $(`[data-fb="${key}"]`, w);
+      if (fb) { fb.textContent = "✓ Правильно"; fb.className = "feedback ok"; }
+    });
   }
 
   document.addEventListener("click", (e) => {
@@ -1204,12 +1508,14 @@
 
     if (act === "speak") { speak(el.dataset.text, 0.9); }
     else if (act === "tts-play") { speak(el.dataset.text, LISTEN_RATE); }
+    else if (act === "tts-play-script") { speakScript(LISTEN_SCRIPT, LISTEN_RATE); }
+    else if (act === "tts-pause") { togglePauseSpeech(); }
     else if (act === "tts-speak") { speak(el.dataset.text, LISTEN_RATE); }
     else if (act === "listen-rate") {
       LISTEN_RATE = Number(el.dataset.rate) || 0.92;
       PREFS.ttsRate = LISTEN_RATE; savePrefs();
       $$("[data-act='listen-rate']").forEach((b) => b.classList.toggle("btn-primary", Math.abs(Number(b.dataset.rate) - LISTEN_RATE) < 0.01));
-      render();
+      toast(`Швидкість озвучення: ${LISTEN_RATE}×`);
     }
     else if (act === "dictation-check") { checkDictation(Number(el.dataset.i)); }
     else if (act === "rec-start") { startRecorder(); }
@@ -1230,7 +1536,7 @@
     }
     else if (act === "easy-rate") {
       rateEasyCard(el.dataset.key, el.dataset.rate);
-      el.closest(".q").querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      el.closest(".q").querySelectorAll("[data-act='easy-rate']").forEach((b) => { b.disabled = true; });
       toast(el.dataset.rate === "again" ? "Добре, слово повернеться у повторення завтра." : "Чудово, слово в повторенні.");
     }
     else if (act === "mock-finish") { finishMock(false); }
@@ -1255,16 +1561,19 @@
       render();
       updateOverall();
     }
+    else if (act === "srs-mod-jump") { srsFilterMod = String(el.dataset.mod || "all"); session = null; }
+    else if (act === "srs-home") { session = null; render(); }
     else if (act === "srs-start") { startSession(Number(el.dataset.limit) || 20, el.dataset.mode || "flash"); }
     else if (act === "srs-typecheck") { checkSrsType(); }
     else if (act === "srs-reveal") { session.revealed = true; render(); }
-    else if (act === "srs-skip") { session.index += 1; session.revealed = false; render(); }
+    else if (act === "srs-skip") { session.index += 1; session.revealed = false; session.typeWrong = 0; render(); }
     else if (act === "srs-rate") { rateCard(el.dataset.rate); }
     else if (act === "test-submit") { submitTest(el.dataset.kind); }
     else if (act === "test-reset") {
       const wrap = $(`[data-test-wrap="${el.dataset.kind}"]`);
       $$("input", wrap).forEach((i) => { i.checked = false; });
       $$("label", wrap).forEach((l) => { l.style.background = ""; });
+      $$("[data-test-why]", wrap).forEach((w) => w.classList.remove("show"));
       $(`[data-test-result="${el.dataset.kind}"]`).classList.remove("show");
     }
     else if (act === "theme") {
@@ -1273,9 +1582,21 @@
       store.set("b2.theme", next);
       syncSave();
     }
+    else if (act === "font-toggle") {
+      PREFS.fontScale = PREFS.fontScale === "large" ? "normal" : "large";
+      document.body.classList.toggle("font-large", PREFS.fontScale === "large");
+      savePrefs();
+      toast(PREFS.fontScale === "large" ? "Великий шрифт увімкнено" : "Звичайний шрифт");
+    }
+    else if (act === "export-backup") { exportStandaloneBackup(); }
+    else if (act === "import-backup") { const inp = $("#standaloneBackupInput"); if (inp) inp.click(); }
+    else if (act === "open-search") { openCourseSearch(); }
+    else if (act === "search-go") { closeCourseSearch(); go(el.dataset.hash || "#/"); }
     else if (act === "menu") {
-      $(".sidebar").classList.toggle("open");
-      $(".overlay").classList.toggle("show");
+      const open = $(".sidebar").classList.toggle("open");
+      $(".overlay").classList.toggle("show", open);
+      const btn = $(".menu-btn");
+      if (btn) btn.setAttribute("aria-expanded", String(open));
     }
     else if (act === "reset-progress") {
       if (confirm("Скинути весь прогрес і повторення? Це незворотно.")) {
@@ -1288,6 +1609,16 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !document.body.classList.contains("embed")) {
+      e.preventDefault();
+      openCourseSearch();
+      return;
+    }
+    if (e.key === "Escape") {
+      closeCourseSearch();
+      closeMenu();
+      return;
+    }
     if (e.key === "Enter" && e.target.matches("[data-input]")) {
       e.preventDefault();
       checkInput(e.target.closest("[data-key]"));
@@ -1310,6 +1641,10 @@
   });
 
   document.addEventListener("input", (e) => {
+    if (e.target.id === "courseSearchInput") {
+      renderCourseSearch(e.target.value);
+      return;
+    }
     if (e.target.matches("[data-input]")) {
       const wrapper = e.target.closest("[data-key]");
       if (!wrapper) return;
@@ -1331,8 +1666,18 @@
       const checks = $$("[data-writing-check]").map((c) => c.checked);
       saveWritingDraft(mid, e.target.value, checks);
       const wEl = $("[data-writing-words]"); if (wEl) wEl.textContent = countWords(e.target.value);
-      const vEl = $("[data-writing-vocab]"); if (vEl && mod) vEl.textContent = moduleVocabUsed(mod, e.target.value);
+      const usedList = mod ? moduleVocabUsedList(mod, e.target.value) : [];
+      const vEl = $("[data-writing-vocab]"); if (vEl) vEl.textContent = usedList.length;
+      const chipsEl = $("[data-writing-chips]");
+      if (chipsEl) chipsEl.innerHTML = usedList.map((u) => `<span class="vocab-chip">✓ ${esc(u)}</span>`).join("");
       const sEl = $("[data-writing-saved]"); if (sEl) sEl.textContent = "збережено";
+      return;
+    }
+    if (e.target.id === "finalWritingText") {
+      DRAFTS["final.writing"] = { text: e.target.value, updated: Date.now() };
+      saveDrafts();
+      const wEl = $("[data-final-words]"); if (wEl) wEl.textContent = countWords(e.target.value);
+      const sEl = $("[data-final-saved]"); if (sEl) sEl.textContent = "збережено";
       return;
     }
     if (e.target.id === "speechTranscript") {
@@ -1343,10 +1688,10 @@
     }
     if (e.target.matches("[data-act='filter']")) {
       const q = norm(e.target.value);
-      const table = document.getElementById(e.target.dataset.target);
-      if (!table) return;
+      const target = document.getElementById(e.target.dataset.target);
+      if (!target) return;
       let visible = 0;
-      $$("tbody tr", table).forEach((tr) => {
+      $$("tbody tr", target).forEach((tr) => {
         const match = !q || (tr.dataset.search || "").includes(q);
         tr.style.display = match ? "" : "none";
         if (match) visible += 1;
@@ -1357,7 +1702,16 @@
   });
 
   document.addEventListener("change", (e) => {
-    if (e.target.id === "easyToggle") {
+    if (e.target.id === "standaloneBackupInput" && e.target.files && e.target.files[0]) {
+      importStandaloneBackup(e.target.files[0]);
+      e.target.value = "";
+    } else if (e.target.id === "srsModSel") {
+      srsFilterMod = e.target.value || "all";
+      render();
+    } else if (e.target.id === "srsDirSel") {
+      srsDir = e.target.value === "ua-en" ? "ua-en" : "en-ua";
+      render();
+    } else if (e.target.id === "easyToggle") {
       PREFS.easy = e.target.checked;
       savePrefs();
       toast(e.target.checked ? "Щадний режим увімкнено: підказки раніше, дрібні помилки пробачаються." : "Щадний режим вимкнено.");
@@ -1585,6 +1939,7 @@
     saveProgress();
     updateOverall();
     updateTicks(mod);
+    updateBucketScore(mod);
   }
 
   function updateOverall() {
@@ -1606,9 +1961,23 @@
   }
 
   function updateTicks(mid) {
-    const m = byId.get(mid);
+    const m = byId.get(Number(mid));
     if (!m) return;
-    $$(".tabs .tab").forEach((tab) => {});
+    $$(".tabs .tab").forEach((tabEl) => {
+      const match = (tabEl.getAttribute("href") || "").match(/#\/m\/\d+\/([a-z]+)/);
+      if (!match) return;
+      const st = sectionStat(m, match[1]);
+      const complete = st.done >= st.total && st.total > 0;
+      let tick = tabEl.querySelector(".tick");
+      if (complete && !tick) {
+        tick = document.createElement("span");
+        tick.className = "tick";
+        tick.textContent = "✓";
+        tabEl.appendChild(tick);
+      } else if (!complete && tick) {
+        tick.remove();
+      }
+    });
   }
 
   /* ---------------- easy start / errors / revision / mock / cheatsheets ---------------- */
@@ -1620,6 +1989,53 @@
   }
   function parseExerciseKey(key) {
     const parts = String(key).split(".");
+    if (parts[0] === "diagnostic" && /^q\d+$/.test(parts[1] || "")) {
+      const n = Number(parts[1].slice(1));
+      const q = DIAG.questions[n - 1];
+      return q ? { m: { id: "diagnostic" }, tab: "", link: "#/diagnostic", label: "Діагностичний тест", q } : null;
+    }
+    if (parts[0] === "final" && /^q\d+$/.test(parts[1] || "")) {
+      const n = Number(parts[1].slice(1));
+      const q = FINAL.questions[n - 1];
+      return q ? { m: { id: "final" }, tab: "", link: "#/final", label: "Фінальний тест", q } : null;
+    }
+    if (parts[0] === "mock") {
+      const n = Number(parts[2]);
+      if (parts[1] === "reading") {
+        const m = byId.get(5); const q = m?.reading.questions[n - 1];
+        return q ? { m: { id: "mock" }, tab: "", link: "#/mock", label: "Mock · читання", q } : null;
+      }
+      if (parts[1] === "listening") {
+        const m = byId.get(8); const q = m?.listening.questions[n - 1];
+        return q ? { m: { id: "mock" }, tab: "", link: "#/mock", label: "Mock · аудіювання", q } : null;
+      }
+      if (/^cloze(\d+)$/.test(parts[1] || "")) {
+        const mid = Number(parts[1].slice(5)); const m = byId.get(mid); const q = m?.use.cloze[n - 1];
+        return q ? { m: { id: "mock" }, tab: "", link: "#/mock", label: `Mock · cloze (M${mid})`, q } : null;
+      }
+      if (parts[1] === "wf") {
+        const m = byId.get(4); const q = m?.use.wordFormation[n - 1];
+        if (q) ANSWERS.set(key, q.answer);
+        return q ? { m: { id: "mock" }, tab: "", link: "#/mock", label: "Mock · словотворення", q, written: true, ua: q.text } : null;
+      }
+      return null;
+    }
+    if (/^rev(\d+)$/.test(parts[0] || "")) {
+      const revLevel = Number(parts[0].slice(3));
+      const mid = Number(parts[1]);
+      const m = byId.get(mid);
+      if (!m) return null;
+      const spec = parts[2] || "";
+      if (spec.startsWith("choice")) {
+        const q = m.grammar.choice[Number(spec.slice(6)) - 1];
+        return q ? { m: { id: parts[0] }, tab: "", link: `#/revision/${revLevel}`, label: `Повторення ${revLevel} · M${mid} граматика`, q } : null;
+      }
+      if (spec.startsWith("test")) {
+        const q = m.test[Number(spec.slice(4)) - 1];
+        return q ? { m: { id: parts[0] }, tab: "", link: `#/revision/${revLevel}`, label: `Повторення ${revLevel} · M${mid} тест`, q } : null;
+      }
+      return null;
+    }
     const id = Number(parts[0]);
     const m = byId.get(id);
     if (!m) return null;
@@ -1704,8 +2120,8 @@
       if (!parsed) {
         return `<div class="ex-block"><b>${esc(key)}</b> ${status} <a class="btn btn-sm" href="#/">На головну</a></div>`;
       }
-      const { m, tab, label, q } = parsed;
-      primeMaps(m);
+      const { m, tab, link, label, q } = parsed;
+      if (typeof m.id === "number") primeMaps(m);
       let widget = "";
       if (parsed.written && parsed.transform) {
         widget = `<div class="q transform" data-key="${key}" data-mod="${m.id}" data-ua="${attr(parsed.ua || q.original)}">
@@ -1720,7 +2136,9 @@
       } else {
         widget = mcqHTML(q, key, "›", m.id);
       }
-      return `<div class="ex-block err-item"><div class="small muted">Модуль ${m.id} · ${esc(label)} · спроб: ${a.tries} ${status}</div>${widget}<a class="small" href="#/m/${m.id}/${tab}">Відкрити розділ повністю →</a></div>`;
+      const openHref = link || `#/m/${m.id}/${tab}`;
+      const prefix = typeof m.id === "number" ? `Модуль ${m.id} · ` : "";
+      return `<div class="ex-block err-item"><div class="small muted">${prefix}${esc(label)} · спроб: ${a.tries} ${status}</div>${widget}<a class="small" href="${openHref}">Відкрити розділ повністю →</a></div>`;
     }).join("");
     return `<h1>Робота над помилками</h1><p class="lead">Кожна помилка — це підказка мозку, куди повернутися. Виправте вправи нижче ще раз: без тиску, із підказками. Найперші — найчастіші.</p>${blocks}`;
   }
@@ -1766,7 +2184,7 @@
     stopMockTimer();
     const total = Number($("[data-mock-total]")?.dataset.mockTotal || 0);
     const p = PROGRESS.mock || {};
-    const correct = Object.entries(p).filter(([k, v]) => v && k.startsWith("mock.") && k !== "mock.score").length;
+    const correct = Object.entries(p).filter(([k, v]) => v && k.startsWith("mock.") && k !== "mock.score" && k !== "mock.total").length;
     PROGRESS.mock = PROGRESS.mock || {};
     PROGRESS.mock["mock.score"] = correct;
     PROGRESS.mock["mock.total"] = total;
@@ -1775,6 +2193,7 @@
     if (box) {
       const pctv = total ? Math.round((correct / total) * 100) : 0;
       box.innerHTML = `${auto ? "Час вийшов. " : ""}Результат mock-екзамену: <b>${correct} / ${total}</b> (${pctv}%). ${pctv >= 75 ? "Рівень упевнено тримається біля B2." : pctv >= 50 ? "База є — добрайтесь до слабких місць у розділі помилок." : "Хороший стартовий знімок: поверніться до модулів і спробуйте ще раз за кілька тижнів."}`;
+      box.classList.add("show");
       box.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     const clock = $("[data-mock-clock]");
@@ -1826,23 +2245,25 @@
       ANSWERS.set(key, q.answer);
       return `<div class="q" data-key="${key}" data-mod="mock" data-ua="${attr(q.text)}">
         <span class="qn">${i + 1}.</span> <span class="sentence">${esc(q.text).replace(/_{2,}/g, `<input class="blank" data-input="${key}" autocomplete="off" spellcheck="false" aria-label="Відповідь ${i + 1}">`)}</span>
+        ${q.hint ? `<span class="given">${esc(q.hint)}</span>` : ""}
         <span class="feedback" data-fb="${key}"></span>${hintBtn(key)}
         <div class="small muted" data-reveal="${key}" style="display:none"></div></div>`;
     }).join("");
     const total = keys.length;
     const score = bucketScore(bucket, keys);
     const doneScore = (PROGRESS.mock || {})["mock.score"];
+    LISTEN_SCRIPT = listening.listening.script.slice();
     return `
       <div data-mock-total="${total}">
         <h1>Mock-екзамен B2 First</h1>
         <p class="lead">Тренувальний іспит на ${total} завдань: читання, аудіювання, Use of English і словотворення. Таймер — 60 хвилин, але памʼятайте: це тренування, а не справжній іспит. Можна зупинитися й продовжити пізніше в межах сесії.</p>
         <div class="panel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
           <b data-mock-clock>60:00</b>
-          <span class="small muted">Виконано правильно: ${score}/${total}</span>
+          <span class="small muted" data-bucket-score="mock" data-bucket-keys="${attr(keys.join(","))}">Виконано правильно: <b>${score}</b> із ${total}</span>
           <button class="btn btn-primary btn-sm" data-act="mock-finish">Завершити й оцінити</button>
           <button class="btn btn-sm btn-ghost" data-act="mock-reset">Почати заново</button>
         </div>
-        <div class="test-score" data-mock-result>${doneScore != null ? `Попередній результат: <b>${doneScore}</b> / ${total}. Нова спроба його перезапише.` : ""}</div>
+        <div class="test-score ${doneScore != null ? "show" : ""}" data-mock-result>${doneScore != null ? `Попередній результат: <b>${doneScore}</b> / ${total}. Нова спроба його перезапише.` : ""}</div>
         <div class="ex-block">
           <h3>Reading · ${esc(reading.reading.title)}</h3>
           <article class="reading"><p class="lead">${esc(reading.reading.lead)}</p>${reading.reading.paragraphs.map((p, i) => `<p class="${i === 0 ? "drop" : ""}">${esc(p)}</p>`).join("")}</article>
@@ -1851,7 +2272,8 @@
         <div class="ex-block">
           <h3>Listening</h3>
           <div class="audio-bar" style="margin:0 0 10px">
-            <button class="btn btn-primary btn-sm" data-act="tts-play" data-text="${attr(listening.listening.script.join("\n\n"))}">▶ Прослухати</button>
+            <button class="btn btn-primary btn-sm" data-act="tts-play-script">▶ Прослухати</button>
+            <button class="btn btn-sm" data-act="tts-pause" disabled>❚❚ Пауза</button>
             <button class="btn btn-sm" data-act="tts-stop">■ Стоп</button>
           </div>
           ${listeningQ}
@@ -1932,7 +2354,7 @@
       <div class="anatomy">
         <div class="a"><b>01 · Vocabulary</b><span>22 слова, колокації та фразові дієслова</span></div>
         <div class="a"><b>02 · Grammar</b><span>теорія, типові помилки, 19 вправ</span></div>
-        <div class="a"><b>03 · Reading</b><span>текст 350–450 слів + 5 запитань</span></div>
+        <div class="a"><b>03 · Reading</b><span>текст 250–350 слів + 5 запитань</span></div>
         <div class="a"><b>04 · Listening</b><span>аудіо або TTS + 4 запитання</span></div>
         <div class="a"><b>05 · Use of English</b><span>15 завдань у форматі B2 First</span></div>
         <div class="a"><b>06 · Writing</b><span>завдання, модель і чекліст</span></div>
@@ -2172,7 +2594,7 @@
   function printScripts() {
     return `<section class="key-block">
       <h2>Listening scripts · Скрипти аудіювання</h2>
-      <p class="small" style="color:#6b7280">Слухайте без тексту. Відкривайте скрипт лише після відповідей — і прочитайте вголос уголос.</p>
+      <p class="small" style="color:#6b7280">Слухайте без тексту. Відкривайте скрипт лише після відповідей — і прочитайте вголос.</p>
       ${MODULES.map((m) => `<div style="margin-top:4mm;break-inside:avoid">
         <div class="vocab-sub">Module ${m.id} · ${esc(m.listening.title)}</div>
         <div class="script-print">${m.listening.script.map((p) => {
@@ -2218,6 +2640,10 @@
     notifyLocation();
   }
 
+  const searchModal = $("#courseSearchModal");
+  if (searchModal) {
+    searchModal.addEventListener("click", (e) => { if (e.target === searchModal) closeCourseSearch(); });
+  }
   const params = new URLSearchParams(location.search);
   if (!isPrint) {
     if (params.get("reset") === "1") {

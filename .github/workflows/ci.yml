@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c30f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Content audit
+        run: node tools/audit-content.mjs
+
+      - name: Python syntax check
+        run: python -m py_compile app.py paths.py server.py updater.py tools/make_apkg.py tools/pdf_nav.py tools/backupcheck.py tools/updatercheck.py
+
+      - name: Build GitHub Pages bundle & check PWA offline
+        run: |
+          node tools/build-pages.mjs
+          python -m http.server 8000 --directory build &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          sleep 2
+          node tools/check-pages.mjs http://127.0.0.1:8000/b2-english-course/
+
+      - name: Run desktop server + smoke & feature tests
+        env:
+          B2_DATA_DIR: /tmp/b2-ci-data
+        run: |
+          python app.py --no-window &
+          APP_PID=$!
+          trap "kill $APP_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8765/api/health && break
+            sleep 0.5
+          done
+          python tools/backupcheck.py
+          node tools/featurecheck.mjs
+          node tools/hintcheck.mjs
+          node tools/themecheck.mjs
+          node tools/resumecheck.mjs

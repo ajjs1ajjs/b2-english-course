@@ -60,22 +60,37 @@ def browser_candidates() -> list[str]:
     env = os.environ.get("B2_BROWSER")
     if env:
         items.append(env)
-    local = os.environ.get("LOCALAPPDATA", "")
-    program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
-    program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
-    if local:
-        items.append(str(Path(local) / "Google" / "Chrome" / "Application" / "chrome.exe"))
-    items += [
-        # Chrome first: a fresh Chrome profile does not inherit the Windows
-        # account and shows no Edge sync/sign-in prompts.
-        str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
-        str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
-        str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe") if local else "",
-        str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-        str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
-    ]
+    if sys.platform == "win32":
+        local = os.environ.get("LOCALAPPDATA", "")
+        program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+        program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+        if local:
+            items.append(str(Path(local) / "Google" / "Chrome" / "Application" / "chrome.exe"))
+        items += [
+            # Chrome first: a fresh Chrome profile does not inherit the Windows
+            # account and shows no Edge sync/sign-in prompts.
+            str(Path(program_files) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+            str(Path(program_files_x86) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+            str(Path(local) / "Microsoft" / "Edge" / "Application" / "msedge.exe") if local else "",
+            str(Path(program_files_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+            str(Path(program_files) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+        ]
+    elif sys.platform == "darwin":
+        items += [
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            "/Applications/Chromium.app/Contents/MacOS/Chromium",
+            "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        ]
+    else:
+        items += [
+            "/usr/bin/google-chrome",
+            "/usr/bin/google-chrome-stable",
+            "/usr/bin/chromium",
+            "/usr/bin/chromium-browser",
+            "/usr/bin/microsoft-edge",
+        ]
     items = [item for item in items if item]
-    for name in ("chrome", "msedge"):
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge", "microsoft-edge"):
         found = shutil.which(name)
         if found:
             items.append(found)

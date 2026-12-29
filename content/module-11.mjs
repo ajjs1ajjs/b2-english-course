@@ -106,14 +106,14 @@ export default {
     choice: [
       {
         text: "The cinema is full — the film ___ be popular.",
-        options: ["must", "can't", "might"],
-        answer: 0,
+        options: ["can't", "might", "must"],
+        answer: 2,
         why: "Впевненість → must.",
       },
       {
         text: "That ___ be the right address — it doesn't exist.",
-        options: ["mustn't", "can't", "might"],
-        answer: 1,
+        options: ["can't", "might", "mustn't"],
+        answer: 0,
         why: "Заперечне припущення → can't.",
       },
       {
@@ -124,8 +124,8 @@ export default {
       },
       {
         text: "The audience ___ loved the ending — they were crying.",
-        options: ["must have", "can't have", "might"],
-        answer: 0,
+        options: ["can't have", "might", "must have"],
+        answer: 2,
         why: "Впевненість щодо минулого → must have + V3.",
       },
       {
@@ -160,32 +160,32 @@ export default {
     questions: [
       {
         q: "What phenomenon does the writer describe?",
-        options: ["People are watching fewer films.", "People spend a lot of time rewatching content.", "Streaming platforms are losing subscribers.", "New films are too expensive."],
-        answer: 1,
+        options: ["People spend a lot of time rewatching content.", "People are watching fewer films.", "Streaming platforms are losing subscribers.", "New films are too expensive."],
+        answer: 0,
         why: "«…a significant share of viewing time goes to films and series that subscribers have already seen».",
       },
       {
         q: "What is the mere exposure effect?",
-        options: ["We like things more as they become familiar.", "We prefer new things.", "We forget what we watch.", "We watch more when we are stressed."],
-        answer: 0,
+        options: ["We watch more when we are stressed.", "We prefer new things.", "We forget what we watch.", "We like things more as they become familiar."],
+        answer: 3,
         why: "«We tend to like things more as we become familiar with them».",
       },
       {
         q: "Why is rewatching comforting?",
-        options: ["Because the plot is complicated.", "Because we know how it ends.", "Because it is shorter.", "Because it is free."],
-        answer: 1,
+        options: ["Because it is shorter.", "Because the plot is complicated.", "Because we know how it ends.", "Because it is free."],
+        answer: 2,
         why: "«…feel safe because we know how it ends».",
       },
       {
         q: "What happens on the second viewing?",
-        options: ["We understand the plot for the first time.", "We notice music, acting and details.", "We get bored.", "We forget the ending."],
-        answer: 1,
+        options: ["We notice music, acting and details.", "We understand the plot for the first time.", "We get bored.", "We forget the ending."],
+        answer: 0,
         why: "«The second time, we notice the music, the acting, the small details».",
       },
       {
         q: "What is the writer's main point?",
-        options: ["New films are better than old ones.", "Rewatching is a social and emotional practice.", "Streaming platforms should show fewer films.", "People should watch more original content."],
-        answer: 1,
+        options: ["People should watch more original content.", "New films are better than old ones.", "Streaming platforms should show fewer films.", "Rewatching is a social and emotional practice."],
+        answer: 3,
         why: "«The pleasure is not in the surprise. It is in the recognition».",
       },
     ],
@@ -208,8 +208,8 @@ export default {
     questions: [
       {
         q: "What do both critics agree on?",
-        options: ["The ending is excellent.", "The lead actress is remarkable.", "The film is too short.", "The soundtrack is perfect."],
-        answer: 1,
+        options: ["The soundtrack is perfect.", "The ending is excellent.", "The film is too short.", "The lead actress is remarkable."],
+        answer: 3,
         why: "Critic 1 називає її гру «remarkable», Critic 2 погоджується.",
       },
       {
@@ -236,26 +236,26 @@ export default {
     cloze: [
       {
         text: "Many critics consider the novel a ___.",
-        options: ["masterpiece", "master", "mastery", "masterful"],
-        answer: 0,
+        options: ["master", "masterpiece", "mastery", "masterful"],
+        answer: 1,
         why: "masterpiece — шедевр.",
       },
       {
         text: "The film received mixed ___.",
-        options: ["reviews", "reviewing", "reviewed", "reviewers"],
-        answer: 0,
+        options: ["reviewed", "reviewing", "reviews", "reviewers"],
+        answer: 2,
         why: "receive reviews — отримувати рецензії.",
       },
       {
         text: "The film broke box ___ records.",
-        options: ["office", "shop", "store", "room"],
-        answer: 0,
+        options: ["shop", "office", "store", "room"],
+        answer: 1,
         why: "box office — касові збори.",
       },
       {
         text: "The play opened to ___ reviews.",
-        options: ["rave", "raving", "raved", "raves"],
-        answer: 0,
+        options: ["raving", "rave", "raved", "raves"],
+        answer: 1,
         why: "rave reviews — захоплені рецензії.",
       },
       {
@@ -280,9 +280,9 @@ export default {
       { text: "The film is an ___ (ENTERTAIN) mix of comedy and drama.", answer: ["entertaining"] },
     ],
     keyWord: [
-      { original: "I'm sure the film is good.", keyword: "MUST", start: "The film", answer: ["must be good"] },
-      { original: "I'm sure she missed the beginning.", keyword: "MUST", start: "She", answer: ["must have missed the beginning"] },
-      { original: "It's impossible that he read the book.", keyword: "CAN'T", start: "He", answer: ["can't have read the book"] },
+      { original: "I'm certain the exhibition is worth seeing.", keyword: "MUST", start: "The exhibition", answer: ["must be worth seeing"] },
+      { original: "I'm sure the actors rehearsed for months.", keyword: "MUST", start: "The actors", answer: ["must have rehearsed for months"] },
+      { original: "It's impossible that she wrote that script alone.", keyword: "CAN'T", start: "She", answer: ["can't have written that script alone", "cannot have written that script alone"] },
     ],
   },
   writing: {
@@ -295,7 +295,7 @@ export default {
       "a clear recommendation and target audience",
     ],
     words: "140–190 слів",
-    model: "A Quiet Story with a Loud Ending\\n\\nThe Quiet Sea (2025) is a slow, beautifully shot drama about a family returning to a coastal village after years away. It is not a film for everyone, but it is one I have been thinking about for days.\\n\\nThe performances are the main reason to watch it. The lead actress brings a quiet intensity to a character who says very little, and the supporting cast is equally strong. The cinematography is stunning: long shots of the sea, grey mornings, empty beaches. The director trusts the audience to notice small details.\\n\\nThe weaknesses are harder to ignore. The pacing is very slow, and the final act introduces a plot twist that feels like a cliché. The soundtrack, which is beautiful on its own, becomes intrusive in the last twenty minutes.\\n\\nI would recommend The Quiet Sea to anyone who enjoys character-driven dramas and is willing to accept a slow pace. If you prefer action or a tight plot, this will probably frustrate you. Watch it on a big screen if you can — the visuals deserve it.",
+    model: "A Quiet Story with a Loud Ending\n\nThe Quiet Sea (2025) is a slow, beautifully shot drama about a family returning to a coastal village after years away. It is not a film for everyone, but it is one I have been thinking about for days.\n\nThe performances are the main reason to watch it. The lead actress brings a quiet intensity to a character who says very little, and the supporting cast is equally strong. The cinematography is stunning: long shots of the sea, grey mornings, empty beaches. The director trusts the audience to notice small details.\n\nThe weaknesses are harder to ignore. The pacing is very slow, and the final act introduces a plot twist that feels like a cliché. The soundtrack, which is beautiful on its own, becomes intrusive in the last twenty minutes.\n\nI would recommend The Quiet Sea to anyone who enjoys character-driven dramas and is willing to accept a slow pace. If you prefer action or a tight plot, this will probably frustrate you. Watch it on a big screen if you can — the visuals deserve it.",
     checklist: [
       "Є назва, жанр і короткий зміст без спойлерів.",
       "Є конкретні переваги (гра, візуальний стиль, музика).",
@@ -342,22 +342,22 @@ export default {
   },
   test: [
     {
-      q: "The cinema is full — the film ___ be popular.",
-      options: ["must", "can't", "might"],
-      answer: 0,
-      why: "Впевненість → must.",
+      q: "All the tickets sold out in an hour — the exhibition ___ be amazing.",
+      options: ["can't", "must", "might"],
+      answer: 1,
+      why: "Сильна впевненість за доказами → must.",
     },
     {
       q: "That ___ be the right address.",
-      options: ["mustn't", "can't", "might"],
-      answer: 1,
+      options: ["mustn't", "might", "can't"],
+      answer: 2,
       why: "Заперечне припущення → can't.",
     },
     {
-      q: "She isn't answering. She ___ be in a meeting.",
-      options: ["must", "might", "can't"],
-      answer: 1,
-      why: "Можливість → might.",
+      q: "The director hasn't confirmed the sequel yet, so it ___ come out next year.",
+      options: ["might", "must", "can't"],
+      answer: 0,
+      why: "Ймовірність без впевненості → might.",
     },
     {
       q: "The audience ___ loved the ending.",
@@ -366,27 +366,27 @@ export default {
       why: "must have + V3.",
     },
     {
-      q: "He ___ read the book — he doesn't know the ending.",
-      options: ["must have", "can't have", "should have"],
-      answer: 1,
-      why: "can't have + V3.",
-    },
-    {
-      q: "The film ___ shorter — it was far too long.",
-      options: ["should be", "should have been", "must be"],
-      answer: 1,
-      why: "should have been.",
-    },
-    {
-      q: "The film received mixed ___.",
-      options: ["reviews", "reviewing", "reviewed"],
+      q: "They ___ watched the finale — they didn't know who won.",
+      options: ["can't have", "should have", "must have"],
       answer: 0,
-      why: "receive reviews.",
+      why: "Логічна неможливість у минулому → can't have + V3.",
+    },
+    {
+      q: "They ___ cut twenty minutes from the second half — it dragged on.",
+      options: ["should", "should have", "must"],
+      answer: 1,
+      why: "Критика минулого рішення → should have + V3.",
+    },
+    {
+      q: "The new album comes ___ next Friday.",
+      options: ["on", "in", "out"],
+      answer: 2,
+      why: "come out — виходити (про фільм, книгу, альбом).",
     },
     {
       q: "I'm really ___ independent cinema.",
-      options: ["into", "in", "on"],
-      answer: 0,
+      options: ["on", "in", "into"],
+      answer: 2,
       why: "be into.",
     },
   ],

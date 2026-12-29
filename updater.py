@@ -109,11 +109,16 @@ def check(force: bool = False, current: str | None = None) -> dict:
             wanted = asset_name()
             assets = release.get("assets") or []
             asset = next((a for a in assets if a.get("name") == wanted), None)
+            notes_text = release.get("body") or ""
+            notes_sha = ""
+            m_sha = re.search(r"SHA-256:\s*([0-9a-fA-F]{64})", notes_text)
+            if m_sha:
+                notes_sha = "sha256:" + m_sha.group(1).lower()
             result.update(
                 {
                     "latest": str(release.get("tag_name") or "").lstrip("v") or None,
                     "name": release.get("name") or release.get("tag_name") or "",
-                    "notes": release.get("body") or "",
+                    "notes": notes_text,
                     "url": release.get("html_url") or "",
                     "published_at": release.get("published_at"),
                     "asset": None if not asset else {
@@ -121,7 +126,7 @@ def check(force: bool = False, current: str | None = None) -> dict:
                         "size": asset.get("size") or 0,
                         "url": asset.get("browser_download_url"),
                         "api_url": asset.get("url"),
-                        "digest": asset.get("digest") or "",
+                        "digest": asset.get("digest") or notes_sha,
                     },
                 }
             )

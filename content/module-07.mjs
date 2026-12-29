@@ -106,20 +106,20 @@ export default {
     choice: [
       {
         text: "By 2050, we ___ the transition to renewable energy.",
-        options: ["will complete", "will have completed", "will be completing"],
-        answer: 1,
+        options: ["will have completed", "will complete", "will be completing"],
+        answer: 0,
         why: "Завершення до 2050 → Future Perfect.",
       },
       {
         text: "In June, they ___ here for five years.",
-        options: ["will live", "will have lived", "will have been living"],
-        answer: 2,
+        options: ["will have been living", "will live", "will have lived"],
+        answer: 0,
         why: "Тривалість до моменту в майбутньому → Future Perfect Continuous.",
       },
       {
         text: "___ the high cost, the project went ahead.",
-        options: ["Despite", "Although", "However"],
-        answer: 0,
+        options: ["However", "Despite", "Although"],
+        answer: 1,
         why: "Перед іменником — despite.",
       },
       {
@@ -136,8 +136,8 @@ export default {
       },
       {
         text: "___ some countries are cutting emissions, others are increasing them.",
-        options: ["Whereas", "Despite", "So that"],
-        answer: 0,
+        options: ["So that", "Whereas", "Despite"],
+        answer: 1,
         why: "Порівняння двох фактів → whereas.",
       },
     ],
@@ -166,8 +166,8 @@ export default {
       },
       {
         q: "Why does everyday behaviour matter?",
-        options: ["Because water is expensive.", "Because litter can end up in the drinking supply.", "Because people waste water at home.", "Because the city has no drains."],
-        answer: 1,
+        options: ["Because water is expensive.", "Because the city has no drains.", "Because litter can end up in the drinking supply.", "Because people waste water at home."],
+        answer: 2,
         why: "«Litter dropped in a street can end up in the drinking supply».",
       },
       {
@@ -178,8 +178,8 @@ export default {
       },
       {
         q: "What is the disadvantage of desalination?",
-        options: ["It produces dirty water.", "It is energy-intensive.", "It is illegal in some countries.", "It requires imported salt."],
-        answer: 1,
+        options: ["It is energy-intensive.", "It requires imported salt.", "It is illegal in some countries.", "It produces dirty water."],
+        answer: 0,
         why: "«…they are energy-intensive».",
       },
       {
@@ -206,8 +206,8 @@ export default {
     questions: [
       {
         q: "What does the psychologist say about climate anxiety?",
-        options: ["It is always a disorder.", "It can be a reasonable response to a real threat.", "It only affects older people.", "It is caused by social media alone."],
-        answer: 1,
+        options: ["It is always a disorder.", "It is caused by social media alone.", "It can be a reasonable response to a real threat.", "It only affects older people."],
+        answer: 2,
         why: "«Anxiety is a reasonable response to a real threat».",
       },
       {
@@ -218,8 +218,8 @@ export default {
       },
       {
         q: "What does the psychologist recommend?",
-        options: ["Avoiding all news.", "Acting together with others.", "Ignoring the problem.", "Buying less."],
-        answer: 1,
+        options: ["Avoiding all news.", "Buying less.", "Ignoring the problem.", "Acting together with others."],
+        answer: 3,
         why: "«Action, but not alone».",
       },
       {
@@ -234,26 +234,26 @@ export default {
     cloze: [
       {
         text: "The city aims to cut ___ by 40%.",
-        options: ["emissions", "emits", "emitting", "emission"],
-        answer: 0,
+        options: ["emission", "emits", "emissions", "emitting"],
+        answer: 2,
         why: "emissions — викиди (множина).",
       },
       {
         text: "Wind and solar are ___ sources of energy.",
-        options: ["renewable", "renewing", "renewed", "renewal"],
-        answer: 0,
+        options: ["renewal", "renewing", "renewed", "renewable"],
+        answer: 3,
         why: "renewable — відновлюваний.",
       },
       {
         text: "The campaign aims to ___ awareness of plastic pollution.",
-        options: ["raise", "rise", "lift", "grow"],
-        answer: 0,
+        options: ["grow", "rise", "raise", "lift"],
+        answer: 2,
         why: "raise awareness — підвищувати обізнаність.",
       },
       {
         text: "We are using ___ the planet's resources.",
-        options: ["up", "out", "off", "down"],
-        answer: 0,
+        options: ["down", "out", "off", "up"],
+        answer: 3,
         why: "use up — вичерпати.",
       },
       {
@@ -278,9 +278,9 @@ export default {
       { text: "The project focuses on the ___ (CONSERVE) of wetlands.", answer: ["conservation"] },
     ],
     keyWord: [
-      { original: "The city will plant a million trees before 2030.", keyword: "BY", start: "By 2030, the city", answer: ["will have planted a million trees"] },
-      { original: "Although it was expensive, the project continued.", keyword: "DESPITE", start: "Despite", answer: ["the expense, the project continued", "the high cost, the project continued"] },
-      { original: "In 2028, she will be a teacher for twenty years.", keyword: "BEEN", start: "In 2028, she will", answer: ["have been working as a teacher for twenty years"] },
+      { original: "They will close the last coal plant before 2035.", keyword: "BY", start: "By 2035, they", answer: ["will have closed the last coal plant"] },
+      { original: "Although the policy was unpopular, it cut pollution.", keyword: "DESPITE", start: "Despite", answer: ["being unpopular, the policy cut pollution", "its unpopularity, the policy cut pollution"] },
+      { original: "Next month, I will be working on this conservation project for five years.", keyword: "BEEN", start: "Next month, I will", answer: ["have been working on this conservation project for five years"] },
     ],
   },
   writing: {
@@ -293,7 +293,7 @@ export default {
       "your own conclusion",
     ],
     words: "160–190 слів",
-    model: "Who Should Save the Planet?\\n\\nWhen it comes to the environment, a familiar argument appears: why should I recycle a bottle when a single factory emits more pollution in a day? The question is fair, and it points to a real tension between individual and collective responsibility.\\n\\nThere is no doubt that systemic change matters most. Governments set energy policy, regulate industry and decide how cities are built. Without clean public transport and renewable electricity, individual choices are limited. A person cannot cycle to work if there are no safe cycle lanes.\\n\\nHowever, dismissing individual action is a mistake. Consumption patterns shape what companies produce. When millions of people refuse single-use plastic or choose plant-based meals, markets respond. Individual choices also influence social norms: what our friends and neighbours do affects what feels normal.\\n\\nIn my opinion, the two levels are connected. Individual action without systemic change is insufficient, but systemic change without public support is fragile. Rather than choosing between them, we should use our choices to demand better systems — and our votes to make those systems possible.",
+    model: "Who Should Save the Planet?\n\nWhen it comes to the environment, a familiar argument appears: why should I recycle a bottle when a single factory emits more pollution in a day? The question is fair, and it points to a real tension between individual and collective responsibility.\n\nThere is no doubt that systemic change matters most. Governments set energy policy, regulate industry and decide how cities are built. Without clean public transport and renewable electricity, individual choices are limited. A person cannot cycle to work if there are no safe cycle lanes.\n\nHowever, dismissing individual action is a mistake. Consumption patterns shape what companies produce. When millions of people refuse single-use plastic or choose plant-based meals, markets respond. Individual choices also influence social norms: what our friends and neighbours do affects what feels normal.\n\nIn my opinion, the two levels are connected. Individual action without systemic change is insufficient, but systemic change without public support is fragile. Rather than choosing between them, we should use our choices to demand better systems — and our votes to make those systems possible.",
     checklist: [
       "Вступ ставить проблему, а не просто повторює тему.",
       "Наведено аргументи обох сторін.",
@@ -346,27 +346,27 @@ export default {
       why: "Завершення до моменту → Future Perfect.",
     },
     {
-      q: "In June, they ___ here for five years.",
-      options: ["will live", "will have lived", "will have been living"],
-      answer: 2,
-      why: "Тривалість → Future Perfect Continuous.",
+      q: "By next autumn, the team ___ the glacier for ten years.",
+      options: ["will have been studying", "will study", "will be studying"],
+      answer: 0,
+      why: "Тривалість до певного моменту в майбутньому → Future Perfect Continuous.",
     },
     {
       q: "___ the high cost, the project continued.",
-      options: ["Despite", "Although", "However"],
-      answer: 0,
+      options: ["However", "Although", "Despite"],
+      answer: 2,
       why: "Перед іменником — despite.",
     },
     {
       q: "___ the law was passed, emissions rose.",
-      options: ["Despite", "Although", "Therefore"],
-      answer: 1,
+      options: ["Although", "Despite", "Therefore"],
+      answer: 0,
       why: "Перед підрядним — although.",
     },
     {
       q: "The city invested in transport; ___, traffic fell.",
-      options: ["although", "as a result", "whereas"],
-      answer: 1,
+      options: ["although", "whereas", "as a result"],
+      answer: 2,
       why: "Наслідок → as a result.",
     },
     {
@@ -377,14 +377,14 @@ export default {
     },
     {
       q: "We are using ___ natural resources.",
-      options: ["up", "out", "off"],
-      answer: 0,
+      options: ["out", "up", "off"],
+      answer: 1,
       why: "use up.",
     },
     {
       q: "Some damage is ___.",
-      options: ["irreversible", "irreversibly", "reverse"],
-      answer: 0,
+      options: ["irreversibly", "irreversible", "reverse"],
+      answer: 1,
       why: "irreversible.",
     },
   ],

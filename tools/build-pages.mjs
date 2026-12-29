@@ -9,9 +9,27 @@ const index = html.replace("</head>", `<link rel="manifest" href="manifest.webma
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="B2 English">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+    window.__b2PWA = true;
+    navigator.serviceWorker.register("./sw.js").then(function (reg) {
+      reg.addEventListener("updatefound", function () {
+        var next = reg.installing;
+        if (!next) return;
+        next.addEventListener("statechange", function () {
+          if (next.state === "installed" && navigator.serviceWorker.controller) {
+            var toast = document.getElementById("toast");
+            if (toast) {
+              toast.textContent = "Доступна нова версія курсу — оновіть сторінку.";
+              toast.classList.add("show");
+            }
+          }
+        });
+      });
+    }).catch(console.error);
   }
 </script>
 </head>`);

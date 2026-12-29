@@ -1,14 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { execFile, execFileSync } from "node:child_process";
 import puppeteer from "puppeteer-core";
-import { course } from "./content/course.mjs";
+import { course as baseCourse } from "./content/course.mjs";
 import { translations } from "./content/translations.mjs";
+import { findChrome, findPython } from "./tools/find-chrome.mjs";
 
 const root = process.cwd();
+const versionRaw = (await fs.readFile(path.join(root, "VERSION"), "utf8").catch(() => "")).trim();
+const course = { ...baseCourse, version: versionRaw || baseCourse.version };
 const contentDir = path.join(root, "content");
 const distDir = path.join(root, "dist");
 const ankiDir = path.join(distDir, "anki");
+const pythonBin = findPython();
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -84,7 +89,7 @@ const courseMeta = {
 };
 
 function buildHtml(tocPages = {}) {
-  const data = { course, modules, final, diagnostic, tocPages, translations };
+  const data = { course, modules, final, diagnostic, tocPages, translations, searchIndex: searchEntries };
   const json = JSON.stringify(data).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
   return `<!doctype html>
 <html lang="uk" data-theme="light">
@@ -111,29 +116,45 @@ function buildHtml(tocPages = {}) {
       <a href="#/review" data-nav="review"><span class="n">↻</span><span>Повторення лексики</span></a>
       <a href="#/easy" data-nav="easy"><span class="n">▶</span><span>Легкий старт</span></a>
       <a href="#/errors" data-nav="errors"><span class="n">✎</span><span>Робота над помилками</span></a>
+      <a href="#/mock" data-nav="mock"><span class="n">⏱</span><span>Mock-екзамен</span></a>
       <a href="#/final" data-nav="final"><span class="n">★</span><span>Фінальний тест</span></a>
     </nav>
     <div class="side-foot">
       <div class="row">
         <button class="mini" data-act="theme">◐ Тема</button>
+        <button class="mini" data-act="font-toggle">Aa Шрифт</button>
+      </div>
+      <div class="row">
+        <button class="mini" data-act="export-backup">↓ Бекап</button>
+        <button class="mini" data-act="import-backup">↑ Імпорт</button>
+      </div>
+      <div class="row">
+        <a class="mini" href="b2-course.pdf" target="_blank" rel="noopener">PDF-зошит</a>
         <button class="mini" data-act="reset-progress">Скинути</button>
       </div>
-      <a class="mini" href="b2-course.pdf" download>↓ PDF-зошит</a>
     </div>
   </aside>
   <div class="overlay" data-act="menu"></div>
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" data-act="menu" aria-label="Меню">☰</button>
+      <button class="menu-btn" data-act="menu" aria-label="Меню" aria-expanded="false">☰</button>
       <div class="crumb"><b>B2 English Course</b> · 12 тижнів</div>
       <div class="spacer"></div>
+      <button class="mini top-search-btn" data-act="open-search" title="Пошук по курсу (Ctrl+K)" aria-label="Пошук по курсу">⌕ Пошук</button>
       <div class="progress-mini"><span>Прогрес</span><div class="progress-track"><i id="overall-bar" style="width:0%"></i></div><span id="overall-label">0%</span></div>
     </header>
     <main id="view" class="content"></main>
   </div>
 </div>
+<div class="search-modal" id="courseSearchModal" hidden>
+  <div class="search-dialog" role="dialog" aria-label="Пошук по курсу">
+    <input type="search" id="courseSearchInput" placeholder="Шукайте тему, правило чи слово… (Esc — закрити)" autocomplete="off">
+    <div id="courseSearchResults"></div>
+  </div>
+</div>
+<input type="file" id="standaloneBackupInput" accept="application/json,.json" hidden>
 <div class="print-view" id="print-view"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="course-data">${json}</script>
 <script>${appJs}</script>
 </body>
@@ -168,25 +189,13 @@ let html = buildHtml();
 await fs.writeFile(htmlPath, html, "utf8");
 
 /* ---------- pdf ---------- */
-const chromeCandidates = [
-  process.env.CHROME_PATH,
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-].filter(Boolean);
-let executablePath = null;
-for (const p of chromeCandidates) {
-  try { await fs.access(p); executablePath = p; break; } catch (e) {}
-}
-if (!executablePath) throw new Error("Chrome/Edge not found. Set CHROME_PATH.");
+const executablePath = await findChrome();
 
 const browser = await puppeteer.launch({
   executablePath,
   headless: true,
   args: ["--allow-file-access-from-files", "--font-render-hinting=none", "--disable-lcd-text"],
 });
-const { execFileSync } = await import("node:child_process");
 const page = await browser.newPage();
 await page.setViewport({ width: 1400, height: 1000 });
 const printUrl = pathToFileURL(htmlPath).href + "?print=1";
@@ -217,7 +226,7 @@ const pdfOptions = {
 
 await fs.mkdir(path.join(root, "tmp"), { recursive: true });
 await page.pdf({ ...pdfOptions, path: pass1Path });
-execFileSync("cmd.exe", ["/c", "python3", path.join(root, "tools", "pdf_nav.py"), "find", pass1Path, navPath], { stdio: "inherit" });
+execFileSync(pythonBin, [path.join(root, "tools", "pdf_nav.py"), "find", pass1Path, navPath], { stdio: "inherit" });
 const nav = JSON.parse(await fs.readFile(navPath, "utf8"));
 html = buildHtml({
   diagnostic: nav.diagnostic,
@@ -231,11 +240,13 @@ await page.goto(printUrl + "&v=" + Date.now(), { waitUntil: "load", timeout: 600
 await page.waitForFunction("window.__printReady === true", { timeout: 30000 });
 await page.emulateMediaType("print");
 await page.pdf({ ...pdfOptions, path: pdfPath });
-execFileSync("cmd.exe", ["/c", "python3", path.join(root, "tools", "pdf_nav.py"), "outline", pdfPath, navPath], { stdio: "inherit" });
+execFileSync(pythonBin, [path.join(root, "tools", "pdf_nav.py"), "outline", pdfPath, navPath], { stdio: "inherit" });
 await fs.unlink(pass1Path);
 
 const pdfBytes = await fs.readFile(pdfPath);
 const pageCount = (pdfBytes.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+courseMeta.pdfPages = pageCount;
+await fs.writeFile(path.join(distDir, "course-meta.json"), JSON.stringify(courseMeta, null, 2), "utf8");
 await browser.close();
 
 /* ---------- anki data ---------- */
@@ -273,9 +284,8 @@ await fs.writeFile(path.join(ankiDir, "deck.json"), JSON.stringify({ deckName: "
 
 /* ---------- apkg via genanki ---------- */
 try {
-  const { execFile } = await import("node:child_process");
   await new Promise((resolve, reject) => {
-    execFile("cmd.exe", ["/c", "python3", path.join(root, "tools", "make_apkg.py"), path.join(ankiDir, "deck.json"), path.join(ankiDir, "b2-vocabulary.apkg")], { cwd: root }, (err, stdout, stderr) => {
+    execFile(pythonBin, [path.join(root, "tools", "make_apkg.py"), path.join(ankiDir, "deck.json"), path.join(ankiDir, "b2-vocabulary.apkg")], { cwd: root }, (err, stdout, stderr) => {
       if (err) { console.error(stderr || err.message); reject(err); } else { console.log(stdout.trim()); resolve(); }
     });
   });

@@ -1,8 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { findChrome } from "./find-chrome.mjs";
 
-const chrome = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const chrome = await findChrome();
 const root = process.cwd();
 const svg = await fs.readFile(path.join(root, "app", "icon.svg"), "utf8");
 const size = Number(process.argv[2]) || 512;

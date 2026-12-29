@@ -1,20 +1,21 @@
 {
   "name": "b2_eng",
-  "version": "1.7.1",
-  "description": "B2 English course (12 weeks): PDF workbook, interactive HTML, Anki deck and a Windows desktop app",
-  "main": "index.js",
+  "version": "1.8.0",
+  "description": "B2 English course (12 weeks): PDF workbook, interactive HTML/PWA, Anki deck and a desktop app",
   "scripts": {
     "build": "node build.mjs",
+    "build:pages": "node tools/build-pages.mjs",
     "audit": "node tools/audit-content.mjs",
     "check": "node tools/screenshot.mjs",
     "check:all": "node tools/audit-content.mjs && node build.mjs && node tools/screenshot.mjs",
-    "test:features": "node tools/featurecheck.mjs"
+    "test:features": "node tools/featurecheck.mjs",
+    "test:pages": "node tools/check-pages.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "dependencies": {
+  "devDependencies": {
     "puppeteer-core": "^26.0.0"
   }
 }

@@ -1,0 +1,7 @@
+# Build & tooling dependencies (the desktop runtime itself needs stdlib only)
+pymupdf>=1.24.0
+genanki>=0.13.1
+pillow>=10.0.0
+pyinstaller>=6.0.0
+# Optional: neural TTS audio for Anki cards
+# edge-tts>=6.1.0

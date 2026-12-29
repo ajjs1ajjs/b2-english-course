@@ -5,6 +5,6 @@ export const course = {
   level: "B2",
   weeks: 12,
   hoursPerWeek: "3–4",
-  version: "1.0",
+  version: "1.8.0",
   date: "December 2026",
 };

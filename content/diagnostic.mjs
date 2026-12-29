@@ -18,8 +18,8 @@ export default {
     },
     {
       text: "By the time we arrived, the film ___.",
-      options: ["started", "has started", "had started", "was starting"],
-      answer: 2,
+      options: ["had started", "has started", "started", "was starting"],
+      answer: 0,
       why: "Дія завершилася до іншої минулої дії → Past Perfect.",
     },
     {
@@ -30,8 +30,8 @@ export default {
     },
     {
       text: "She's used ___ up early.",
-      options: ["get", "to get", "to getting", "getting"],
-      answer: 2,
+      options: ["to get", "to getting", "get", "getting"],
+      answer: 1,
       why: "be used to + -ing = мати звичку.",
     },
     {
@@ -42,14 +42,14 @@ export default {
     },
     {
       text: "He said he ___ the keys.",
-      options: ["loses", "has lost", "had lost", "will lose"],
-      answer: 2,
+      options: ["has lost", "had lost", "loses", "will lose"],
+      answer: 1,
       why: "Непряма мова: минула дія до моменту мовлення → Past Perfect.",
     },
     {
       text: "You ___ have told me — I would have helped.",
-      options: ["should", "must", "can", "will"],
-      answer: 0,
+      options: ["will", "must", "can", "should"],
+      answer: 3,
       why: "should have + V3 = докір про минуле.",
     },
     {
@@ -60,32 +60,32 @@ export default {
     },
     {
       text: "I'd rather you ___ smoke here.",
-      options: ["don't", "didn't", "won't", "wouldn't"],
-      answer: 1,
+      options: ["won't", "don't", "didn't", "wouldn't"],
+      answer: 2,
       why: "I'd rather + subject + Past Simple.",
     },
     {
       text: "Despite ___ hard, he didn't pass the exam.",
-      options: ["study", "studying", "to study", "studied"],
-      answer: 1,
+      options: ["studied", "study", "to study", "studying"],
+      answer: 3,
       why: "Despite + -ing.",
     },
     {
       text: "The house ___ roof was damaged is being repaired.",
-      options: ["which", "whose", "that", "where"],
-      answer: 1,
+      options: ["where", "which", "that", "whose"],
+      answer: 3,
       why: "whose = чий; означає приналежність.",
     },
     {
       text: "«Reluctant» is closest in meaning to…",
-      options: ["unwilling", "careless", "confident", "impatient"],
-      answer: 0,
+      options: ["confident", "careless", "unwilling", "impatient"],
+      answer: 2,
       why: "reluctant = неохочий, unwilling.",
     },
     {
       text: "Choose the correct collocation: ___ a decision.",
-      options: ["do", "make", "take", "get"],
-      answer: 1,
+      options: ["get", "do", "take", "make"],
+      answer: 3,
       why: "make a decision — стала колокація.",
     },
     {
@@ -96,8 +96,8 @@ export default {
     },
     {
       text: "Hardly ___ when the phone rang.",
-      options: ["I had sat down", "had I sat down", "I sat down", "did I sit down"],
-      answer: 1,
+      options: ["did I sit down", "I had sat down", "I sat down", "had I sat down"],
+      answer: 3,
       why: "Після hardly на початку речення — інверсія: had I sat down.",
     },
   ],

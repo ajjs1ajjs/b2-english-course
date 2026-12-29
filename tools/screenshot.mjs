@@ -2,21 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import puppeteer from "puppeteer-core";
+import { findChrome } from "./find-chrome.mjs";
 
 const root = process.cwd();
 const html = pathToFileURL(path.join(root, "dist", "b2-course.html")).href;
-const candidates = [
-  process.env.CHROME_PATH,
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-].filter(Boolean);
-let chrome = null;
-for (const candidate of candidates) {
-  try { await fs.access(candidate); chrome = candidate; break; } catch (e) {}
-}
-if (!chrome) throw new Error("Chrome/Edge not found. Set CHROME_PATH.");
+const chrome = await findChrome();
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
 const page = await browser.newPage();

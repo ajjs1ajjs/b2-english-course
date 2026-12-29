@@ -112,8 +112,8 @@ export default {
       },
       {
         text: "I ___ get up early tomorrow — it's Sunday.",
-        options: ["mustn't", "don't have to", "shouldn't"],
-        answer: 1,
+        options: ["don't have to", "mustn't", "shouldn't"],
+        answer: 0,
         why: "Немає обов'язку → don't have to.",
       },
       {
@@ -130,14 +130,14 @@ export default {
       },
       {
         text: "Remember ___ some water before you leave.",
-        options: ["to take", "taking", "take"],
-        answer: 0,
+        options: ["taking", "to take", "take"],
+        answer: 1,
         why: "remember to do — не забути зробити.",
       },
       {
         text: "You ___ see a doctor if the pain continues.",
-        options: ["should", "mustn't", "don't have to"],
-        answer: 0,
+        options: ["don't have to", "mustn't", "should"],
+        answer: 2,
         why: "Порада → should.",
       },
     ],
@@ -160,14 +160,14 @@ export default {
     questions: [
       {
         q: "What does the writer say about waking at 3 a.m.?",
-        options: ["It is a sign of serious illness.", "It is common and not necessarily a disorder.", "It only happens to older people.", "It is caused by caffeine."],
-        answer: 1,
+        options: ["It is a sign of serious illness.", "It only happens to older people.", "It is caused by caffeine.", "It is common and not necessarily a disorder."],
+        answer: 3,
         why: "Пробудження вночі часте, і тривога про це часто гірша за саме пробудження.",
       },
       {
         q: "What did Roger Ekirch find in historical documents?",
-        options: ["References to two separate sleep periods.", "That people slept ten hours a night.", "That insomnia was rare.", "That people slept only during the day."],
-        answer: 0,
+        options: ["That insomnia was rare.", "That people slept ten hours a night.", "That people slept only during the day.", "References to two separate sleep periods."],
+        answer: 3,
         why: "«…hundreds of references to 'first sleep' and 'second sleep'».",
       },
       {
@@ -178,8 +178,8 @@ export default {
       },
       {
         q: "According to modern research, what matters most?",
-        options: ["Sleeping exactly eight hours.", "Sleeping without waking.", "Going to bed before midnight.", "Quality and consistency."],
-        answer: 3,
+        options: ["Sleeping exactly eight hours.", "Sleeping without waking.", "Quality and consistency.", "Going to bed before midnight."],
+        answer: 2,
         why: "«…quality and consistency matter more than a perfect block».",
       },
       {
@@ -209,8 +209,8 @@ export default {
     questions: [
       {
         q: "What is Mr Hayes's main complaint?",
-        options: ["He feels exhausted and sleeps badly.", "He has a bad cough.", "He has lost weight.", "He has a back injury."],
-        answer: 0,
+        options: ["He has lost weight.", "He feels exhausted and sleeps badly.", "He has a bad cough.", "He has a back injury."],
+        answer: 1,
         why: "«I've been feeling exhausted for weeks… not sleeping well».",
       },
       {
@@ -221,14 +221,14 @@ export default {
       },
       {
         q: "What does the doctor recommend first?",
-        options: ["Sleeping pills.", "Lifestyle changes.", "A blood test.", "A specialist appointment."],
-        answer: 1,
+        options: ["Sleeping pills.", "A blood test.", "A specialist appointment.", "Lifestyle changes."],
+        answer: 3,
         why: "«Let's start with small changes…».",
       },
       {
         q: "What will happen in a month?",
-        options: ["Mr Hayes will have surgery.", "He will change jobs.", "He will stop drinking coffee completely.", "He will have a follow-up appointment."],
-        answer: 3,
+        options: ["Mr Hayes will have surgery.", "He will have a follow-up appointment.", "He will change jobs.", "He will stop drinking coffee completely."],
+        answer: 1,
         why: "«Come back in a month».",
       },
     ],
@@ -237,32 +237,32 @@ export default {
     cloze: [
       {
         text: "I've been feeling ___ for weeks.",
-        options: ["exhausted", "exhausting", "exhaust", "exhaustion"],
-        answer: 0,
+        options: ["exhaust", "exhausting", "exhausted", "exhaustion"],
+        answer: 2,
         why: "exhausted — як почувається людина.",
       },
       {
         text: "Regular exercise can ___ your immune system.",
-        options: ["boost", "raise", "increase", "grow"],
-        answer: 0,
+        options: ["increase", "raise", "boost", "grow"],
+        answer: 2,
         why: "boost your immune system — колокація.",
       },
       {
         text: "She made a full ___ from the operation.",
-        options: ["recovery", "recover", "recovered", "recovering"],
-        answer: 0,
+        options: ["recovered", "recover", "recovery", "recovering"],
+        answer: 2,
         why: "make a full recovery.",
       },
       {
         text: "You should cut ___ on sugar.",
-        options: ["down", "off", "out", "up"],
-        answer: 0,
+        options: ["out", "off", "up", "down"],
+        answer: 3,
         why: "cut down on — скоротити споживання.",
       },
       {
         text: "He suffers ___ anxiety.",
-        options: ["from", "of", "with", "in"],
-        answer: 0,
+        options: ["with", "of", "in", "from"],
+        answer: 3,
         why: "suffer from — страждати від.",
       },
       {
@@ -281,9 +281,9 @@ export default {
       { text: "The ___ (PREVENT) of illness is cheaper than cure.", answer: ["prevention"] },
     ],
     keyWord: [
-      { original: "It's not necessary for you to come.", keyword: "HAVE", start: "You", answer: ["don't have to come"] },
-      { original: "Smoking is not allowed here.", keyword: "MUST", start: "You", answer: ["mustn't smoke here"] },
-      { original: "I advise you to get more sleep.", keyword: "SHOULD", start: "You", answer: ["should get more sleep"] },
+      { original: "It isn't necessary to book a table in advance.", keyword: "NEED", start: "You", answer: ["don't need to book a table in advance", "do not need to book a table in advance", "needn't book a table in advance"] },
+      { original: "Patients are not permitted to eat before the test.", keyword: "MUST", start: "Patients", answer: ["mustn't eat before the test", "must not eat before the test"] },
+      { original: "Why don't you stop drinking energy drinks?", keyword: "GIVE", start: "You should", answer: ["give up drinking energy drinks", "give up energy drinks"] },
     ],
   },
   writing: {
@@ -349,8 +349,8 @@ export default {
     },
     {
       q: "I ___ work late yesterday.",
-      options: ["must", "had to", "have to"],
-      answer: 1,
+      options: ["had to", "must", "have to"],
+      answer: 0,
       why: "Минулий обов'язок → had to.",
     },
     {
@@ -361,14 +361,14 @@ export default {
     },
     {
       q: "He decided ___ running.",
-      options: ["taking up", "to take up", "take up"],
-      answer: 1,
+      options: ["take up", "taking up", "to take up"],
+      answer: 2,
       why: "decide + to + infinitive.",
     },
     {
       q: "You don't ___ come if you're busy.",
-      options: ["have to", "must", "should"],
-      answer: 0,
+      options: ["must", "should", "have to"],
+      answer: 2,
       why: "don't have to = не обов'язково.",
     },
     {
@@ -379,15 +379,15 @@ export default {
     },
     {
       q: "She made a full ___ after the operation.",
-      options: ["recovery", "recover", "recovering"],
-      answer: 0,
+      options: ["recovering", "recover", "recovery"],
+      answer: 2,
       why: "make a full recovery.",
     },
     {
-      q: "Regular exercise can ___ your immune system.",
-      options: ["boost", "raise", "grow"],
-      answer: 0,
-      why: "boost your immune system.",
+      q: "Good sleep helps ___ your energy levels during the week.",
+      options: ["suffer", "avoid", "boost"],
+      answer: 2,
+      why: "boost — підвищувати, зміцнювати.",
     },
   ],
 };

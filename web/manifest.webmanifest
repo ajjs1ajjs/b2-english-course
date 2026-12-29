@@ -1,14 +1,16 @@
 {
+  "id": "./",
   "name": "B2 English Course",
   "short_name": "B2 English",
+  "description": "Самодостатній 12-тижневий курс англійської до рівня B2: лексика, граматика, читання, аудіювання, письмо, говоріння, SRS і PDF-зошит офлайн.",
   "lang": "uk",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#0f766e",
-  "background_color": "#ffffff",
+  "background_color": "#fbfaf7",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

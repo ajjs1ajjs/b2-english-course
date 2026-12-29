@@ -1,10 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { findChrome } from "./find-chrome.mjs";
 
 const root = process.cwd();
 const browser = await puppeteer.launch({
-  executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  executablePath: await findChrome(),
   headless: true,
 });
 const page = await browser.newPage();

@@ -107,26 +107,26 @@ export default {
     choice: [
       {
         text: "I ___ my keys, so I can't get in.",
-        options: ["lost", "have lost", "had lost"],
-        answer: 1,
+        options: ["have lost", "lost", "had lost"],
+        answer: 0,
         why: "Результат важливий зараз: ключів немає → Present Perfect.",
       },
       {
         text: "We ___ to Italy in 2022.",
-        options: ["have gone", "went", "have been"],
-        answer: 1,
+        options: ["went", "have gone", "have been"],
+        answer: 0,
         why: "Конкретний завершений час (2022) → Past Simple.",
       },
       {
         text: "She ___ in this company since she graduated.",
-        options: ["works", "worked", "has worked"],
-        answer: 2,
+        options: ["works", "has worked", "worked"],
+        answer: 1,
         why: "since + початкова точка, дія триває → Present Perfect.",
       },
       {
         text: "It's the first time I ___ this dish.",
-        options: ["try", "have tried", "tried"],
-        answer: 1,
+        options: ["have tried", "try", "tried"],
+        answer: 0,
         why: "Конструкція It's the first time + Present Perfect.",
       },
       {
@@ -163,11 +163,11 @@ export default {
         q: "What does the writer say about the opinion formed at a networking event?",
         options: [
           "It is based mainly on what the person says.",
-          "It influences how we understand the person later.",
           "It rarely changes after the first meeting.",
+          "It influences how we understand the person later.",
           "It is usually negative.",
         ],
-        answer: 1,
+        answer: 2,
         why: "Перший абзац: ця думка «shape how you interpret almost everything they say next».",
       },
       {
@@ -184,23 +184,23 @@ export default {
       {
         q: "The halo effect means that…",
         options: [
-          "one positive trait makes us assume other good qualities.",
           "attractive people are usually more intelligent.",
+          "one positive trait makes us assume other good qualities.",
           "we remember positive events better than negative ones.",
           "confident people make better leaders.",
         ],
-        answer: 0,
+        answer: 1,
         why: "У тексті: одна позитивна якість змушує припускати інші позитивні якості.",
       },
       {
         q: "According to paragraph 4, a bad first impression can be repaired by…",
         options: [
           "a single impressive gesture.",
-          "explaining what went wrong.",
           "consistent behaviour over time.",
+          "explaining what went wrong.",
           "avoiding the person for a while.",
         ],
-        answer: 2,
+        answer: 1,
         why: "«…repair it through consistent behaviour over time».",
       },
       {
@@ -240,8 +240,8 @@ export default {
       },
       {
         q: "What is Dr Ellis's main criticism of the Myers-Briggs test?",
-        options: ["It is too expensive.", "It takes too long.", "Results are not consistent and lack scientific support.", "It is only used by small companies."],
-        answer: 2,
+        options: ["It is too expensive.", "It is only used by small companies.", "It takes too long.", "Results are not consistent and lack scientific support."],
+        answer: 3,
         why: "«…a large number get a different result… little support in modern psychology».",
       },
       {
@@ -252,8 +252,8 @@ export default {
       },
       {
         q: "What will the podcast discuss next week?",
-        options: ["how personality changes with age", "how to write a CV", "how to lead a team", "the history of psychology"],
-        answer: 0,
+        options: ["how to write a CV", "how to lead a team", "how personality changes with age", "the history of psychology"],
+        answer: 2,
         why: "«…how our personalities change as we get older».",
       },
     ],
@@ -268,8 +268,8 @@ export default {
       },
       {
         text: "We had ___ in common than I expected.",
-        options: ["more", "most", "many", "much"],
-        answer: 0,
+        options: ["most", "more", "many", "much"],
+        answer: 1,
         why: "Порівняння: more … than.",
       },
       {
@@ -286,14 +286,14 @@ export default {
       },
       {
         text: "We ___ to meet again soon.",
-        options: ["promised", "offered", "suggested", "insisted"],
-        answer: 0,
+        options: ["offered", "insisted", "suggested", "promised"],
+        answer: 3,
         why: "promise to do — пообіцяти зробити.",
       },
       {
         text: "It was ___ the best evening I'd had in years.",
-        options: ["by far", "so far", "far from", "as far as"],
-        answer: 0,
+        options: ["so far", "as far as", "far from", "by far"],
+        answer: 3,
         why: "by far the best — безперечно найкращий.",
       },
     ],
@@ -380,26 +380,26 @@ export default {
     },
     {
       q: "She's very ___; she always listens to other people's problems.",
-      options: ["thoughtful", "thoughtless", "thinking", "thoughts"],
-      answer: 0,
+      options: ["thoughtless", "thoughts", "thinking", "thoughtful"],
+      answer: 3,
       why: "thoughtful = уважний до інших.",
     },
     {
       q: "I ___ him at a party last week.",
-      options: ["have met", "met", "had met", "meet"],
-      answer: 1,
+      options: ["have met", "meet", "had met", "met"],
+      answer: 3,
       why: "last week → Past Simple.",
     },
     {
       q: "When I was young, I ___ have long hair.",
-      options: ["used to", "would", "was used to", "use to"],
-      answer: 0,
+      options: ["would", "used to", "was used to", "use to"],
+      answer: 1,
       why: "Минулий стан → used to.",
     },
     {
       q: "They ___ in Paris for five years, and they still live there.",
-      options: ["lived", "have lived", "had lived", "live"],
-      answer: 1,
+      options: ["lived", "live", "had lived", "have lived"],
+      answer: 3,
       why: "Дія триває дотепер → Present Perfect.",
     },
     {
@@ -410,9 +410,9 @@ export default {
     },
     {
       q: "It was ___ of you to bring flowers.",
-      options: ["thoughtful", "thoughtless", "thought", "thinking"],
+      options: ["considerate", "stubborn", "insecure", "reserved"],
       answer: 0,
-      why: "thoughtful = уважний, люб'язний.",
+      why: "considerate = уважний, турботливий до інших.",
     },
   ],
 };

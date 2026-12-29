@@ -31,6 +31,7 @@
     dashboard: "Панель",
     course: "Курс",
     review: "Повторення слів",
+    errors: "Робота над помилками",
     pdf: "PDF-зошит",
     anki: "Anki-колода",
     notes: "Нотатки",
@@ -188,7 +189,13 @@
     const bySection = {};
     entries.forEach(([key, a]) => {
       const parts = String(key).split(".");
-      const section = parts.length >= 2 ? parts[1] : "інше";
+      let section = "інше";
+      if (parts[0] === "srs") section = "srs";
+      else if (parts[0] === "diagnostic") section = "diagnostic";
+      else if (parts[0] === "final") section = "final";
+      else if (parts[0] === "mock") section = "mock";
+      else if (/^rev\d+$/.test(parts[0])) section = "revision";
+      else if (parts.length >= 2) section = parts[1];
       const bucket = bySection[section] || (bySection[section] = { tries: 0, wrong: 0 });
       bucket.tries += a.tries || 0;
       bucket.wrong += a.wrong || 0;
@@ -536,7 +543,11 @@
     const fin = (state.data.course.progress || {}).final || {};
     const diagScore = diag["diagnostic.score"];
     const finScore = fin["final.score"];
-    const sectionUa = { grammar: "граматика", use: "Use of English", reading: "читання", listening: "аудіювання", test: "міні-тести", srs: "лексика (SRS)" };
+    const sectionUa = {
+      grammar: "граматика", use: "Use of English", reading: "читання",
+      listening: "аудіювання", test: "міні-тести", srs: "лексика (SRS)",
+      diagnostic: "діагностика", final: "фінальний тест", mock: "mock-екзамен", revision: "контрольні повторення",
+    };
     return `
       <div class="panel-card">
         <div class="panel-head">
@@ -1101,10 +1112,11 @@
 
   function updateNavActive() {
     const view = state.view;
+    const specialHashes = new Set(["#/review", "#/errors"]);
     $$(".nav-item").forEach((btn) => {
       let active = false;
       if (view === "course" && btn.dataset.view === "course") {
-        active = btn.dataset.hash ? btn.dataset.hash === state.courseHash : state.courseHash !== "#/review";
+        active = btn.dataset.hash ? btn.dataset.hash === state.courseHash : !specialHashes.has(state.courseHash);
       } else if (view !== "course") {
         active = btn.dataset.view === view && !btn.dataset.hash;
       }
@@ -1112,7 +1124,9 @@
     });
     $("#crumbTitle").textContent = view === "course" && state.courseHash === "#/review"
       ? VIEW_TITLES.review
-      : VIEW_TITLES[view];
+      : view === "course" && state.courseHash === "#/errors"
+        ? VIEW_TITLES.errors
+        : VIEW_TITLES[view];
   }
 
   function navigate(view, options = {}) {
@@ -1442,6 +1456,8 @@
       const [data, meta] = await Promise.all([api("/api/state"), api("/api/meta")]);
       state.data = data;
       state.meta = meta;
+      const pdfInfo = $("#pdfPageInfo");
+      if (pdfInfo && meta.pdfPages) pdfInfo.textContent = `${meta.pdfPages} сторінок · A4`;
       applyTheme(data.settings.theme || "light", false);
       applyFontScale(data.settings.font_scale || "normal");
       updateChrome();
