@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: "22"
       - run: node tools/build-pages.mjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: build/b2-english-course
       - id: deploy

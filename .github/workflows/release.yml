@@ -85,8 +85,11 @@ jobs:
           SHA-256:
           $hash
           "@
-          $null = gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
+          $ErrorActionPreference = 'Continue'
+          $null = & gh release view $tag 2>&1
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = 'Stop'
+          if ($releaseExists) {
             Write-Host "Release $tag already exists; uploading the freshly built asset instead."
             gh release upload $tag $exe --clobber
           } else {

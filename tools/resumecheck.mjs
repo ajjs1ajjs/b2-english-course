@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import puppeteer from "puppeteer-core";
 import { findChrome } from "./find-chrome.mjs";
 
@@ -58,6 +59,7 @@ await sleep(900);
 const afterScroll = await frameState();
 const settingsAfterScroll = await page.evaluate(() => fetch("/api/settings".replace("/api/settings", "/api/state")).then((r) => r.json()).then((s) => s.settings));
 console.log("after scroll:", { hash: afterScroll.hash, scrollY: afterScroll.scrollY, saved: afterScroll.scrollMemory[afterScroll.hash], lastHash: afterScroll.lastHash, serverLastHash: settingsAfterScroll.last_hash, serverLastView: settingsAfterScroll.last_view });
+await fs.mkdir("tmp", { recursive: true });
 await page.screenshot({ path: "tmp/resume-before.png" });
 
 // Simulate closing and reopening the app.

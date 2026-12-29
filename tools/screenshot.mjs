@@ -16,6 +16,7 @@ page.on("console", (m) => { if (m.type() === "error") errors.push("CONSOLE: " + 
 await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
 
 async function shot(name) {
+  await fs.mkdir(path.join(root, "tmp"), { recursive: true });
   await page.screenshot({ path: path.join(root, "tmp", name + ".png"), fullPage: false });
   console.log("shot", name);
 }

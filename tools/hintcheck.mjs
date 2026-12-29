@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import puppeteer from "puppeteer-core";
 import { findChrome } from "./find-chrome.mjs";
 
@@ -91,6 +92,7 @@ await clearAndType(gInput, "have known");
 await sleep(250);
 console.log("gap corrected:", await page.$eval(gFb, (el) => `${el.textContent} [${el.className}]`));
 
+await fs.mkdir("tmp", { recursive: true });
 await page.screenshot({ path: "tmp/hint-check.png" });
 console.log("errors:", errors.length ? errors : "none");
 await browser.close();
